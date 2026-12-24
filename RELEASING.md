@@ -38,7 +38,8 @@ That's it — everything else is automatic. The script:
    and re-inserts an empty `## [Unreleased]` above it for future PRs. Fails
    loudly if there's no `[Unreleased]` section or it's empty, so a release
    can't ship without notes.
-2. Bumps `package.json`, `manifest.json`, and `versions.json` to `<version>`.
+2. Bumps `package.json`, `manifest.json`, `versions.json` and the version shown
+   on the website (`website/index.html`) to `<version>`.
 3. Commits the changes (`chore(release): v<version>`).
 4. Creates and pushes the git tag `<version>`, and pushes the commit.
 

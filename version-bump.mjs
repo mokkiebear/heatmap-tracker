@@ -12,3 +12,17 @@ writeFileSync("manifest.json", JSON.stringify(manifest, null, "\t"));
 let versions = JSON.parse(readFileSync("versions.json", "utf8"));
 versions[targetVersion] = minAppVersion;
 writeFileSync("versions.json", JSON.stringify(versions, null, "\t"));
+
+// update the version shown on the website: JSON-LD and the hero eyebrow
+let page = readFileSync("website/index.html", "utf8");
+for (const pattern of [
+  /("softwareVersion": ")[^"]+/,
+  /(community plugin · v)[\w.-]+/,
+]) {
+  // Stop the release rather than silently leave the site on an old version.
+  if (!pattern.test(page)) {
+    throw new Error(`website/index.html: nothing matches ${pattern}`);
+  }
+  page = page.replace(pattern, (_, prefix) => prefix + targetVersion);
+}
+writeFileSync("website/index.html", page);

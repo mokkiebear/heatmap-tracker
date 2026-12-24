@@ -36,7 +36,8 @@ with the user before running it. Full detail lives in
 ```
 
 It renames `[Unreleased]` to `[<version>] - <date>`, re-inserts an empty
-`[Unreleased]`, bumps `package.json` / `manifest.json` / `versions.json`,
+`[Unreleased]`, bumps `package.json` / `manifest.json` / `versions.json` and
+the version in `website/index.html`,
 commits `chore(release): v<version>`, then tags and pushes.
 
 ## After

@@ -55,7 +55,7 @@ fi
 
 # Step 5: Commit updated files
 echo "5. Committing updated files..."
-git add package.json package-lock.json manifest.json versions.json CHANGELOG.md
+git add package.json package-lock.json manifest.json versions.json website/index.html CHANGELOG.md
 git commit -m "chore(release): v$VERSION"
 
 # Step 6: Tag the new version

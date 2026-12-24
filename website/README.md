@@ -63,7 +63,8 @@ GitHub Actions**. Nothing else to configure.
 - New feature or renamed parameter → update the copy in `index.html` (features, FAQ and
   the `featureList` in the `SoftwareApplication` JSON-LD) and the capability list in
   `llms.txt`.
-- New release → bump `softwareVersion` in the JSON-LD and the version in the hero eyebrow.
+- New release → nothing to do: `update-version.sh` bumps `softwareVersion` in the JSON-LD
+  and the version in the hero eyebrow.
 - Content change → bump `<lastmod>` in `sitemap.xml`.
 
 ## Getting found
