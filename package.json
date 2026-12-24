@@ -1,6 +1,6 @@
 {
   "name": "heatmap-tracker",
-  "version": "2.16.2",
+  "version": "2.16.3",
   "description": "A heatmap tracker plugin for Obsidian",
   "homepage": "https://mokkiebear.github.io/heatmap-tracker/",
   "scripts": {
