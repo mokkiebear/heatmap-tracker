@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+## [2.16.1] - 2026-12-24
+
 ### Fixed
 - Clicking a day opens its note in every layout ([#132](https://github.com/mokkiebear/heatmap-tracker/issues/132)). In the `monthly`, `month` and `week` layouts the link inside the box had no size, so clicking a day with an existing note did nothing. Days with an external `customHref` had the same problem in all layouts, including the default one.
 
