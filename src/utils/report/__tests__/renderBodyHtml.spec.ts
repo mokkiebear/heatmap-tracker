@@ -69,10 +69,10 @@ describe("cleanRenderedDom", () => {
 });
 
 describe("insertMath", () => {
-  it("replaces each token with KaTeX's HTML, leaving the text around it", () => {
+  it("replaces each token with KaTeX's HTML, leaving the text around it", async () => {
     const root = dom("<ul><li>on HTPMATH0X &amp; on HTPMATH1X</li></ul>");
 
-    insertMath(
+    await insertMath(
       root,
       [
         { tex: "c_1", display: false },
@@ -88,10 +88,10 @@ describe("insertMath", () => {
     expect(li.textContent).not.toContain("HTPMATH");
   });
 
-  it("renders display math as a block and expands preamble macros", () => {
+  it("renders display math as a block and expands preamble macros", async () => {
     const root = dom("<p>HTPMATH0X</p>");
 
-    insertMath(root, [{ tex: "\\R", display: true }], {
+    await insertMath(root, [{ tex: "\\R", display: true }], {
       "\\R": "\\mathbb{R}",
     });
 
@@ -99,12 +99,10 @@ describe("insertMath", () => {
     expect(root.querySelector(".mathbb")).not.toBeNull();
   });
 
-  it("shows bad TeX as an error instead of throwing", () => {
+  it("shows bad TeX as an error instead of throwing", async () => {
     const root = dom("<p>HTPMATH0X</p>");
 
-    expect(() =>
-      insertMath(root, [{ tex: "\\frac{", display: false }], {}),
-    ).not.toThrow();
+    await insertMath(root, [{ tex: "\\frac{", display: false }], {});
     expect(root.querySelector(".katex-error")).not.toBeNull();
   });
 });

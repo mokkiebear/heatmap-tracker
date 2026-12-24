@@ -1,3 +1,4 @@
+import i18n from "src/localization/i18n";
 import { IHeatmapView, TrackerSettings } from "../../types";
 
 // Obsidian monkeypatches these DOM-helper methods onto HTMLElement.prototype
@@ -222,6 +223,7 @@ jest.mock("obsidian", () => {
   class MockSetting {
     static instances: MockSetting[] = [];
 
+    desc = "";
     settingEl: HTMLElement;
     controlEl: HTMLElement;
     name = "";
@@ -243,7 +245,8 @@ jest.mock("obsidian", () => {
       this.name = name ?? "";
       return this;
     }
-    setDesc() {
+    setDesc(desc?: string) {
+      this.desc = desc ?? "";
       return this;
     }
     setClass(cls: string) {
@@ -409,7 +412,7 @@ describe("HeatmapModal", () => {
   function addPropertyCustomText() {
     // Custom-property text input is the last text field before the "Add" button row.
     return allTexts().find(
-      (t: any) => t.inputEl.placeholder === "Or type a custom property name",
+      (t: any) => t.inputEl.placeholder === "Or type a name",
     );
   }
   function addCustomPropertyButton() {
@@ -417,7 +420,7 @@ describe("HeatmapModal", () => {
   }
   function addTagCustomText() {
     return allTexts().find(
-      (t: any) => t.inputEl.placeholder === "Or type a tag (e.g. journal)",
+      (t: any) => t.inputEl.placeholder === "Or type a tag",
     );
   }
   function addCustomTagButton() {
@@ -680,7 +683,7 @@ describe("HeatmapModal", () => {
     addCustomPropertyButton()!.trigger();
     jest.advanceTimersByTime(250);
 
-    expect(matchesText()).toBe("2 matching notes found.");
+    expect(matchesText()).toBe("Matching notes: 2");
   });
 
   it("warns instead of silently showing an empty preview when nothing matches", () => {
@@ -691,6 +694,32 @@ describe("HeatmapModal", () => {
     jest.advanceTimersByTime(250);
 
     expect(matchesText()).toContain("No matching notes found");
+  });
+
+  it("shows every label in the language chosen before it opened", async () => {
+    Setting.instances = [];
+    await i18n.changeLanguage("ru");
+    try {
+      modal.open();
+      jest.advanceTimersByTime(250);
+
+      const labels = liveSettings()
+        .flatMap((s: any) => [s.name, s.desc])
+        .concat(
+          [...modal.contentEl.querySelectorAll("summary, h3, li")].map(
+            (el) => el.textContent,
+          ),
+          submitButton().buttonEl.textContent,
+        )
+        .filter(Boolean);
+
+      expect(labels.length).toBeGreaterThan(40);
+      expect(labels.filter((label: string) => !/[а-я]/i.test(label))).toEqual(
+        [],
+      );
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 
   describe("edit mode", () => {

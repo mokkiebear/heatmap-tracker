@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+### Added
+- Heatmap view for Obsidian [Bases](https://help.obsidian.md/bases) (Obsidian 1.10 and later). It works without Dataview: the base's filters choose the notes, and the view's options choose the value, the date, the layout and the palette.
+- Heatmaps in `heatmap-tracker` codeblocks update by themselves when a tracked note changes. The year and tab you are looking at stay as they are.
+
+### Changed
+- KaTeX, which only exported reports with formulas need, no longer runs every time Obsidian starts.
+- The form for creating and editing a heatmap, the insert command, the edit button, the legend table, the confirmation dialogs and the notices are translated into all 9 languages.
+
+### Fixed
+- The example in the Documentation tab named the codeblock `heatmaptracker`; it is `heatmap-tracker`.
+
 ## [2.17.0] - 2026-12-24
 
 ### Added

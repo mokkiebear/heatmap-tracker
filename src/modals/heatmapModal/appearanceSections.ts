@@ -1,4 +1,5 @@
 import { Setting, setIcon } from "obsidian";
+import i18n from "src/localization/i18n";
 import { IHeatmapView } from "src/types";
 import { DateRangeMode, HeatmapLayout } from "../heatmapModal.utils";
 import {
@@ -18,31 +19,33 @@ export function renderLayoutSection(
     host,
     contentEl,
     "heatmapSubtitle",
-    "Subtitle",
-    'Displayed under the title. Stored as "heatmapSubtitle".',
+    i18n.t("heatmapForm.subtitle"),
+    i18n.t("heatmapForm.subtitleDesc"),
   );
 
-  new Setting(contentEl).setName("Layout").addDropdown((dropdown) => {
-    dropdown.addOption("default", "Default (week columns)");
-    dropdown.addOption("monthly", "Monthly (one row per month)");
-    dropdown.addOption("month", "Single month (calendar)");
-    dropdown.addOption("week", "Single week (one row)");
-    dropdown.setValue(host.state.layout);
-    dropdown.onChange((value) => {
-      host.state.layout = value as HeatmapLayout;
-      updateSeparateMonthsVisibility();
-      host.refresh();
+  new Setting(contentEl)
+    .setName(i18n.t("heatmapForm.layout"))
+    .addDropdown((dropdown) => {
+      dropdown.addOption("default", i18n.t("heatmapForm.layoutDefault"));
+      dropdown.addOption("monthly", i18n.t("heatmapForm.layoutMonthly"));
+      dropdown.addOption("month", i18n.t("heatmapForm.layoutMonth"));
+      dropdown.addOption("week", i18n.t("heatmapForm.layoutWeek"));
+      dropdown.setValue(host.state.layout);
+      dropdown.onChange((value) => {
+        host.state.layout = value as HeatmapLayout;
+        updateSeparateMonthsVisibility();
+        host.refresh();
+      });
     });
-  });
 
   new Setting(contentEl)
-    .setName("Date range")
-    .setDesc("Narrows which dates are shown instead of the full year.")
+    .setName(i18n.t("heatmapForm.dateRange"))
+    .setDesc(i18n.t("heatmapForm.dateRangeDesc"))
     .addDropdown((dropdown) => {
-      dropdown.addOption("full-year", "Full year");
-      dropdown.addOption("days", "Last N days");
-      dropdown.addOption("months", "Current + N previous months");
-      dropdown.addOption("custom", "Custom range (start/end date)");
+      dropdown.addOption("full-year", i18n.t("heatmapForm.fullYear"));
+      dropdown.addOption("days", i18n.t("heatmapForm.lastDays"));
+      dropdown.addOption("months", i18n.t("heatmapForm.lastMonths"));
+      dropdown.addOption("custom", i18n.t("heatmapForm.customRange"));
       dropdown.setValue(host.state.dateRangeMode);
       dropdown.onChange((value) => {
         host.state.dateRangeMode = value as DateRangeMode;
@@ -63,7 +66,7 @@ export function renderLayoutSection(
           host,
           dateRangeFieldsEl,
           "daysToShow",
-          "Number of days",
+          i18n.t("heatmapForm.daysToShow"),
         );
         break;
       case "months":
@@ -71,13 +74,13 @@ export function renderLayoutSection(
           host,
           dateRangeFieldsEl,
           "monthsToShow",
-          "Previous months to include",
-          { desc: "e.g. 3 shows the current month plus the 3 prior." },
+          i18n.t("heatmapForm.monthsToShow"),
+          { desc: i18n.t("heatmapForm.monthsToShowDesc") },
         );
         break;
       case "custom":
         new Setting(dateRangeFieldsEl)
-          .setName("Start date / end date")
+          .setName(i18n.t("heatmapForm.startEndDate"))
           .addText((text) => {
             text.inputEl.type = "date";
             text.setValue(host.state.startDate);
@@ -104,8 +107,8 @@ export function renderLayoutSection(
   renderDateRangeFields();
 
   const yearSettingEl = new Setting(contentEl)
-    .setName("Year")
-    .setDesc("Year shown by default. Ignored if a date range is set above.")
+    .setName(i18n.t("heatmapForm.year"))
+    .setDesc(i18n.t("heatmapForm.yearDesc"))
     .addText((text) => {
       text.inputEl.type = "number";
       text.setValue(String(host.state.year));
@@ -130,8 +133,8 @@ export function renderLayoutSection(
     host,
     contentEl,
     "separateMonths",
-    "Separate months",
-    "Visually separate months in the default layout.",
+    i18n.t("settings.separateMonths"),
+    i18n.t("heatmapForm.separateMonthsDesc"),
   ).settingEl;
 
   function updateSeparateMonthsVisibility() {
@@ -150,20 +153,22 @@ export function renderAppearanceSection(
   host: HeatmapFormHost,
   contentEl: HTMLElement,
 ) {
-  new Setting(contentEl).setName("Palette").addDropdown((dropdown) => {
-    Object.keys(host.settings.palettes).forEach((p) => {
-      dropdown.addOption(p, p);
+  new Setting(contentEl)
+    .setName(i18n.t("heatmapForm.palette"))
+    .addDropdown((dropdown) => {
+      Object.keys(host.settings.palettes).forEach((p) => {
+        dropdown.addOption(p, p);
+      });
+      dropdown.setValue(host.state.palette);
+      dropdown.onChange((value) => {
+        host.state.palette = value;
+        host.refresh();
+      });
     });
-    dropdown.setValue(host.state.palette);
-    dropdown.onChange((value) => {
-      host.state.palette = value;
-      host.refresh();
-    });
-  });
 
   new Setting(contentEl)
-    .setName("Use custom colors")
-    .setDesc("Override the palette above with your own list of colors.")
+    .setName(i18n.t("heatmapForm.customColors"))
+    .setDesc(i18n.t("heatmapForm.customColorsDesc"))
     .addToggle((toggle) => {
       toggle.setValue(host.state.useCustomColors);
       toggle.onChange((value) => {
@@ -206,7 +211,7 @@ export function renderAppearanceSection(
 
       const removeBtn = row.createEl("button", {
         cls: "clickable-icon heatmap-create-modal__chip-remove",
-        attr: { "aria-label": "Remove color" },
+        attr: { "aria-label": i18n.t("settings.removeColor") },
       });
       setIcon(removeBtn, "x");
       removeBtn.addEventListener("click", () => {
@@ -216,7 +221,7 @@ export function renderAppearanceSection(
       });
     });
 
-    addListButton(customColorsEl, "Add color", () => {
+    addListButton(customColorsEl, i18n.t("settings.addColor"), () => {
       host.state.customColors.push("#7bc96f");
       renderCustomColorsEditor();
       host.refresh();
@@ -229,7 +234,7 @@ export function renderAppearanceSection(
     host,
     contentEl,
     "showCurrentDayBorder",
-    "Show current day border",
+    i18n.t("heatmapForm.currentDayBorder"),
   );
 }
 
@@ -239,12 +244,10 @@ export function renderIntensitySection(
   contentEl: HTMLElement,
 ) {
   new Setting(contentEl)
-    .setName("Scale start / end")
-    .setDesc(
-      "Optional min/max values for the intensity scale (e.g. only color values between 30 and 120). Leave blank to derive from the data.",
-    )
+    .setName(i18n.t("heatmapForm.scale"))
+    .setDesc(i18n.t("heatmapForm.scaleDesc"))
     .addText((text) => {
-      text.setPlaceholder("min");
+      text.setPlaceholder(i18n.t("heatmapForm.min"));
       text.inputEl.type = "number";
       text.setValue(host.state.scaleStart);
       text.onChange((value) => {
@@ -253,7 +256,7 @@ export function renderIntensitySection(
       });
     })
     .addText((text) => {
-      text.setPlaceholder("max");
+      text.setPlaceholder(i18n.t("heatmapForm.max"));
       text.inputEl.type = "number";
       text.setValue(host.state.scaleEnd);
       text.onChange((value) => {
@@ -262,35 +265,43 @@ export function renderIntensitySection(
       });
     });
 
-  addNumberSetting(host, contentEl, "defaultIntensity", "Default intensity", {
-    desc: "Intensity used for entries that don't specify one. Default: 4.",
-    placeholder: "4",
-  });
+  addNumberSetting(
+    host,
+    contentEl,
+    "defaultIntensity",
+    i18n.t("heatmapForm.defaultIntensity"),
+    {
+      desc: i18n.t("heatmapForm.defaultIntensityDesc"),
+      placeholder: "4",
+    },
+  );
 
   addToggleSetting(
     host,
     contentEl,
     "showOutOfRange",
-    "Show out-of-range entries",
-    "If off, entries outside the scale start/end are hidden instead of clamped.",
+    i18n.t("heatmapForm.outOfRange"),
+    i18n.t("heatmapForm.outOfRangeDesc"),
   );
 
   addToggleSetting(
     host,
     contentEl,
     "excludeFalsy",
-    "Exclude zero/falsy values",
-    "If enabled, 0 or blank values will be ignored and won't break streaks.",
+    i18n.t("heatmapForm.excludeFalsy"),
+    i18n.t("heatmapForm.excludeFalsyDesc"),
   );
 
   new Setting(contentEl)
-    .setName("Combine values by")
+    .setName(i18n.t("heatmapForm.combine"))
     .setDesc(
-      "How a day is scored when several values feed into it — several tracked properties, or several entries on the same date. Average scores a day on the values it actually has, so a missing evening entry doesn't darken the box.",
+      i18n.t("heatmapForm.combineDesc", {
+        average: i18n.t("heatmapForm.average"),
+      }),
     )
     .addDropdown((dropdown) => {
-      dropdown.addOption("sum", "Sum");
-      dropdown.addOption("average", "Average");
+      dropdown.addOption("sum", i18n.t("heatmapForm.sum"));
+      dropdown.addOption("average", i18n.t("heatmapForm.average"));
       dropdown.setValue(host.state.aggregation);
       dropdown.onChange((value) => {
         host.state.aggregation = value as "sum" | "average";
@@ -304,8 +315,8 @@ export function renderUiSection(host: HeatmapFormHost, contentEl: HTMLElement) {
   // The only toggle that doesn't re-render the preview: it changes nothing
   // visible, and re-running the preview on it would just be noise.
   new Setting(contentEl)
-    .setName("Disable file creation")
-    .setDesc("Clicking an empty box won't offer to create a new note.")
+    .setName(i18n.t("heatmapForm.disableFileCreation"))
+    .setDesc(i18n.t("heatmapForm.disableFileCreationDesc"))
     .addToggle((toggle) => {
       toggle.setValue(host.state.disableFileCreation);
       toggle.onChange((value) => {
@@ -313,20 +324,37 @@ export function renderUiSection(host: HeatmapFormHost, contentEl: HTMLElement) {
       });
     });
 
-  addToggleSetting(host, contentEl, "hideTabs", "Hide tabs");
-  addToggleSetting(host, contentEl, "hideYear", "Hide year");
-  addToggleSetting(host, contentEl, "hideTitle", "Hide title");
-  addToggleSetting(host, contentEl, "hideSubtitle", "Hide subtitle");
-  addToggleSetting(host, contentEl, "showWeekNums", "Show week numbers");
+  addToggleSetting(host, contentEl, "hideTabs", i18n.t("heatmapForm.hideTabs"));
+  addToggleSetting(host, contentEl, "hideYear", i18n.t("heatmapForm.hideYear"));
+  addToggleSetting(
+    host,
+    contentEl,
+    "hideTitle",
+    i18n.t("heatmapForm.hideTitle"),
+  );
+  addToggleSetting(
+    host,
+    contentEl,
+    "hideSubtitle",
+    i18n.t("heatmapForm.hideSubtitle"),
+  );
+  addToggleSetting(
+    host,
+    contentEl,
+    "showWeekNums",
+    i18n.t("settings.showWeekNums"),
+  );
 
-  new Setting(contentEl).setName("Default view").addDropdown((dropdown) => {
-    Object.values(IHeatmapView).forEach((v) => {
-      dropdown.addOption(v, v);
+  new Setting(contentEl)
+    .setName(i18n.t("heatmapForm.defaultView"))
+    .addDropdown((dropdown) => {
+      Object.values(IHeatmapView).forEach((v) => {
+        dropdown.addOption(v, i18n.t(`view.${v}`));
+      });
+      dropdown.setValue(host.state.defaultView);
+      dropdown.onChange((value) => {
+        host.state.defaultView = value as IHeatmapView;
+        host.refresh();
+      });
     });
-    dropdown.setValue(host.state.defaultView);
-    dropdown.onChange((value) => {
-      host.state.defaultView = value as IHeatmapView;
-      host.refresh();
-    });
-  });
 }

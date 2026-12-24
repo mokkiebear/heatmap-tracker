@@ -1,9 +1,9 @@
 import { App } from "obsidian";
 
-import { createRoot, Root } from "react-dom/client";
+import { createRoot } from "react-dom/client";
 import { StrictMode } from "react";
 
-import { TrackerData, TrackerSettings } from "./types";
+import { Entry, TrackerData, TrackerSettings } from "./types";
 import ReactApp from "./App";
 import { HeatmapProvider } from "./context/heatmap/heatmap.context";
 
@@ -14,17 +14,23 @@ import { validateTrackerData } from "./schemas/validation";
 import { AppContext } from "./context/app/app.context";
 import { DEFAULT_TRACKER_DATA } from "./constants/defaultTrackerData";
 
+/** A heatmap on screen, for a caller that outlives a single render. */
+export interface MountedHeatmap {
+  /** Redraws with new data, keeping the year and tab the reader is on. */
+  setEntries(entries: Entry[]): void;
+  unmount(): void;
+}
+
 export function renderApp(
   container: HTMLDivElement,
   app: App,
   pluginSettings: TrackerSettings,
   inputTrackerData: unknown,
   component: React.JSX.Element,
-  onRootCreated?: (root: Root) => void,
+  onMounted?: (heatmap: MountedHeatmap) => void,
   onSettingsChange?: (settings: TrackerSettings) => void,
 ) {
   const root = createRoot(container);
-  onRootCreated?.(root);
 
   let trackerData = mergeTrackerData(
     DEFAULT_TRACKER_DATA,
@@ -37,19 +43,28 @@ export function renderApp(
     notify((e as Error).message, 0);
   }
 
-  root.render(
-    <StrictMode>
-      <AppContext.Provider value={app}>
-        <HeatmapProvider
-          trackerData={trackerData}
-          settings={pluginSettings}
-          onSettingsChange={onSettingsChange}
-        >
-          {component}
-        </HeatmapProvider>
-      </AppContext.Provider>
-    </StrictMode>,
-  );
+  const draw = (data: TrackerData) =>
+    root.render(
+      <StrictMode>
+        <AppContext.Provider value={app}>
+          <HeatmapProvider
+            trackerData={data}
+            settings={pluginSettings}
+            onSettingsChange={onSettingsChange}
+          >
+            {component}
+          </HeatmapProvider>
+        </AppContext.Provider>
+      </StrictMode>,
+    );
+
+  draw(trackerData);
+  onMounted?.({
+    // Not validated again: the entries are built by the plugin, and repeating a
+    // complaint about the rest of the config on every refresh would be noise.
+    setEntries: (entries) => draw({ ...trackerData, entries }),
+    unmount: () => root.unmount(),
+  });
 
   return container;
 }
@@ -63,7 +78,7 @@ export function getRenderHeatmapTracker(
     el: HTMLElement,
     inputTrackerData: unknown = DEFAULT_TRACKER_DATA,
     settings: TrackerSettings = pluginSettings,
-    onRootCreated?: (root: Root) => void,
+    onMounted?: (heatmap: MountedHeatmap) => void,
   ) {
     const container = el.createDiv({
       cls: "heatmap-tracker-container",
@@ -78,7 +93,7 @@ export function getRenderHeatmapTracker(
       settings,
       inputTrackerData,
       <ReactApp />,
-      onRootCreated,
+      onMounted,
       onSettingsChange,
     );
   };

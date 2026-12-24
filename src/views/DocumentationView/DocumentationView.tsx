@@ -46,7 +46,7 @@ const _allParametersDocumented: [UndocumentedParameter] extends [never]
   : UndocumentedParameter = true;
 void _allParametersDocumented;
 
-const EXAMPLE = ["```heatmaptracker", "property: steps", "```"].join("\n");
+const EXAMPLE = ["```heatmap-tracker", "property: steps", "```"].join("\n");
 
 function DocumentationView() {
   const { t } = useTranslation();
@@ -54,7 +54,9 @@ function DocumentationView() {
   return (
     <div className="documentation-view__container">
       <p className="documentation-view__intro">{t("docs.intro")}</p>
-      <p className="documentation-view__note">{t("docs.modalTip")}</p>
+      <p className="documentation-view__note">
+        {t("docs.modalTip", { command: t("commands.insertHeatmap") })}
+      </p>
 
       <h3 className="documentation-view__heading">{t("docs.quickStart")}</h3>
       <pre className="documentation-view__example">

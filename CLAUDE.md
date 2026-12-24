@@ -27,6 +27,7 @@ same order. Green locally means green in CI. CI additionally runs `verify:tz`,
 | Path | What lives there |
 |---|---|
 | `src/main.tsx` | Obsidian plugin entry: codeblock processor, commands, settings persistence |
+| `src/codeblock/`, `src/bases/` | Where data comes from: the Dataview codeblock and the Bases view |
 | `src/render.tsx` | Merge → validate → mount pipeline; the `window.renderHeatmapTracker` global |
 | `src/schemas/` | Zod schemas — **the** source of truth for `TrackerData` fields |
 | `src/types.ts` | `TrackerData` (inferred from Zod, do not hand-edit), `TrackerSettings`, view enums |

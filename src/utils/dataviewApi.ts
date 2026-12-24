@@ -1,4 +1,4 @@
-import type { App } from "obsidian";
+import type { App, EventRef } from "obsidian";
 import type { DataviewApi } from "obsidian-dataview";
 
 /**
@@ -54,6 +54,22 @@ export function isDataviewEnabled(app: App): boolean {
 
 /** Dataview fires this on the metadata cache once its index is usable. */
 const DATAVIEW_READY_EVENT = "dataview:index-ready";
+
+/** Fired after Dataview has re-indexed a changed, renamed or deleted file. */
+const DATAVIEW_CHANGE_EVENT = "dataview:metadata-change";
+
+/**
+ * Calls back whenever a Dataview query could return something new. Obsidian's
+ * own `changed` event is no substitute: it fires before Dataview has read the
+ * file, so a query made from it still sees the old values.
+ */
+export function onDataviewChange(app: App, callback: () => void): EventRef {
+  // Custom events aren't in Obsidian's typings, only the built-in names are.
+  const cache = app.metadataCache as unknown as {
+    on(name: string, callback: () => void): EventRef;
+  };
+  return cache.on(DATAVIEW_CHANGE_EVENT, callback);
+}
 
 /**
  * Resolves Dataview's API, waiting briefly when the plugin is enabled but has

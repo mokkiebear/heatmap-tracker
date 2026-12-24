@@ -20,13 +20,15 @@ A given heatmap render always has both: `TrackerData` for that heatmap,
 
 ## Entry points
 
-Three ways a heatmap gets rendered, all converging on `renderApp`
+Four ways a heatmap gets rendered, all converging on `renderApp`
 (`src/render.tsx`):
 
 1. **`heatmap-tracker` codeblock** — `src/main.tsx` registers a markdown
-   codeblock processor. It reads `property`/`path` from the codeblock YAML,
-   queries Dataview for matching pages, builds `entries` from the results,
-   then calls `window.renderHeatmapTracker`.
+   codeblock processor, `src/codeblock/heatmapCodeblock.ts`. It reads
+   `property`/`path` from the codeblock YAML, queries Dataview for matching
+   pages, builds `entries` from the results, then calls
+   `window.renderHeatmapTracker`. While its note is open it re-runs the query
+   when Dataview reports a change and passes new entries to the mounted heatmap.
 2. **`dataviewjs` script calling `renderHeatmapTracker(...)`** — same global
    function, called directly by the user's own script with a hand-built
    `trackerData` object. This is the "advanced usage" path in the README.
@@ -38,6 +40,10 @@ Three ways a heatmap gets rendered, all converging on `renderApp`
    `src/main.tsx`'s command callback, which stringifies it into a
    `heatmap-tracker` codeblock and inserts it into the note (which then goes
    through path 1 on next render).
+4. **Bases view** (Obsidian 1.10+) — `src/bases/heatmapBasesView.ts`. Obsidian
+   runs the query; `src/utils/basesEntries.ts` turns its rows into `entries`.
+   No Dataview involved. Every use of the Bases API has to sit behind
+   `requireApiVersion("1.10.0")`, since the plugin supports older versions.
 
 ## The data pipeline (`src/render.tsx` → `src/context/heatmap/heatmap.context.tsx`)
 

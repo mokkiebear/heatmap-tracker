@@ -1,4 +1,5 @@
 import { DropdownComponent, Setting, setIcon } from "obsidian";
+import i18n from "src/localization/i18n";
 
 /**
  * A small "add from suggestions or type your own, shown as removable chips"
@@ -56,7 +57,9 @@ export class ChipList {
     });
 
     addRow.addButton((btn) =>
-      btn.setButtonText("Add").onClick(() => this.addFromCustomInput()),
+      btn
+        .setButtonText(i18n.t("heatmapForm.add"))
+        .onClick(() => this.addFromCustomInput()),
     );
   }
 
@@ -65,7 +68,7 @@ export class ChipList {
     if (!dropdown) return;
 
     dropdown.selectEl.empty();
-    dropdown.addOption("", "Add...");
+    dropdown.addOption("", i18n.t("heatmapForm.pick"));
 
     const values = this.options.getValues();
     for (const suggestion of this.options
@@ -123,7 +126,9 @@ export class ChipList {
       // which shows up as a grey plate inside the chip on hover.
       const removeBtn = chip.createEl("button", {
         cls: "clickable-icon heatmap-create-modal__chip-remove",
-        attr: { "aria-label": `Remove ${value}` },
+        attr: {
+          "aria-label": i18n.t("heatmapForm.removeItem", { name: value }),
+        },
       });
       setIcon(removeBtn, "x");
       removeBtn.addEventListener("click", () => this.remove(value));

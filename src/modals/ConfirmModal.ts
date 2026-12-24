@@ -1,5 +1,7 @@
 import { App, Modal, Setting } from "obsidian";
 
+import i18n from "src/localization/i18n";
+
 export class ConfirmModal extends Modal {
   private message: string;
   private resolve!: (value: boolean) => void;
@@ -23,7 +25,7 @@ export class ConfirmModal extends Modal {
     new Setting(contentEl)
       .addButton((btn) =>
         btn
-          .setButtonText("Confirm")
+          .setButtonText(i18n.t("confirm.confirm"))
           .setCta()
           .onClick(() => {
             this.resolve(true);
@@ -31,7 +33,7 @@ export class ConfirmModal extends Modal {
           }),
       )
       .addButton((btn) =>
-        btn.setButtonText("Cancel").onClick(() => {
+        btn.setButtonText(i18n.t("confirm.cancel")).onClick(() => {
           this.resolve(false);
           this.close();
         }),

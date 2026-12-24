@@ -1,7 +1,9 @@
+import { useTranslation } from "src/localization/useTranslation";
 import { useHeatmapContext } from "src/context/heatmap/heatmap.context";
 import { getIntensitiesInfo, getEntriesIntensities } from "src/utils/intensity";
 
 function LegendView() {
+  const { t } = useTranslation();
   const { colorsList, intensityConfig, allFilteredEntries } =
     useHeatmapContext();
 
@@ -18,9 +20,9 @@ function LegendView() {
       <table>
         <thead>
           <tr>
-            <th>Intensity</th>
-            <th>Range</th>
-            <th>Color</th>
+            <th>{t("legendView.intensity")}</th>
+            <th>{t("legendView.range")}</th>
+            <th>{t("legendView.color")}</th>
           </tr>
         </thead>
         <tbody>

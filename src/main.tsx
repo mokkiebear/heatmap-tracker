@@ -1,31 +1,15 @@
-import {
-  MarkdownPostProcessorContext,
-  MarkdownRenderChild,
-  MarkdownView,
-  Notice,
-  parseYaml,
-  Plugin,
-  stringifyYaml,
-} from "obsidian";
-import { resolveDataviewApi } from "src/utils/dataviewApi";
+import { MarkdownView, Notice, Plugin, stringifyYaml } from "obsidian";
 import HeatmapTrackerSettingsTab from "./settings";
-import { TrackerData, TrackerParams, TrackerSettings } from "./types";
-import { buildEntriesFromDataview } from "./utils/dataviewEntries";
-
-import { getDailyNoteSettings } from "obsidian-daily-notes-interface";
+import { TrackerData, TrackerSettings } from "./types";
 
 import "./localization/i18n";
 
-import {
-  renderCodeblockIssue,
-  renderNoMatchesHint,
-} from "./utils/codeblockError";
 import i18n from "./localization/i18n";
-import { getRenderHeatmapTracker } from "./render";
-import type { Root } from "react-dom/client";
+import { getRenderHeatmapTracker, MountedHeatmap } from "./render";
+import { registerHeatmapBasesView } from "./bases/heatmapBasesView";
+import { renderHeatmapCodeblock } from "./codeblock/heatmapCodeblock";
 import { DEFAULT_SETTINGS } from "./constants/defaultSettings";
 import { HeatmapModal } from "./modals/HeatmapModal";
-import { renderEditButton } from "./utils/editCodeblock";
 import { asyncHandler } from "./utils/asyncHandler";
 import {
   CalendarData,
@@ -44,7 +28,7 @@ declare global {
       el: HTMLElement,
       trackerData: TrackerData,
       settings: TrackerSettings,
-      onRootCreated?: (root: Root) => void,
+      onMounted?: (heatmap: MountedHeatmap) => void,
     ) => void;
     /** Drop-in for the unmaintained heatmap-calendar plugin. */
     renderHeatmapCalendar?: (
@@ -76,131 +60,37 @@ export default class HeatmapTrackerPlugin extends Plugin {
       // No "Heatmap Tracker" in the name: Obsidian already shows the plugin
       // name next to the command. The id keeps its historical value — changing
       // it would silently drop users' existing hotkey bindings.
-      name: "Insert heatmap",
+      name: i18n.t("commands.insertHeatmap"),
       editorCallback: () => this.openInsertModal(),
     });
 
     // The modal is the primary way to use the plugin, so it gets a one-click
     // entry point rather than only living behind the command palette.
-    this.addRibbonIcon("calendar-days", "Insert heatmap", () => {
-      if (!this.app.workspace.getActiveViewOfType(MarkdownView)) {
-        new Notice("Open a note in edit mode to insert a heatmap.");
-        return;
-      }
-      this.openInsertModal();
-    });
-
-    this.registerMarkdownCodeBlockProcessor(
-      "heatmap-tracker",
-      async (
-        source: string,
-        el: HTMLElement,
-        ctx: MarkdownPostProcessorContext,
-      ) => {
-        // Every failure below used to end in console.warn, which left the
-        // reader looking at an empty space with no way to tell a broken
-        // codeblock from a vault with no data in it yet.
-        // The codeblock carries `TrackerParams` (which drive the Dataview
-        // query) plus any `TrackerData` field the user set; the rest of
-        // `TrackerData` is filled in by `mergeTrackerData` downstream.
-        let params: TrackerParams & Record<string, unknown>;
-
-        try {
-          params = parseYaml(source) as TrackerParams & Record<string, unknown>;
-        } catch (e) {
-          renderCodeblockIssue(el, {
-            kind: "invalid-yaml",
-            detail: (e as Error)?.message,
-          });
+    this.addRibbonIcon(
+      "calendar-days",
+      i18n.t("commands.insertHeatmap"),
+      () => {
+        if (!this.app.workspace.getActiveViewOfType(MarkdownView)) {
+          new Notice(i18n.t("notices.openNoteFirst"));
           return;
         }
-
-        if (params?.property === undefined) {
-          renderCodeblockIssue(el, { kind: "missing-property" });
-          return;
-        }
-
-        if (params.path === undefined) {
-          // Use DailyNotes API to get the Daily Notes folder
-          const dailyNoteSettings = getDailyNoteSettings();
-          if (dailyNoteSettings.folder !== undefined) {
-            params.path = dailyNoteSettings.folder;
-          }
-        }
-
-        // Use DataView API to filter pages that contain specified frontmatter property
-        // During Obsidian's startup a note can render before Dataview has
-        // installed its API. Without the wait, a vault that *has* Dataview gets
-        // told to install it.
-        const dv = await resolveDataviewApi(this.app);
-
-        if (!dv) {
-          renderCodeblockIssue(el, { kind: "dataview-missing" });
-          return;
-        }
-
-        try {
-          const entries = buildEntriesFromDataview(
-            dv,
-            {
-              path: params.path,
-              property: params.property,
-              tags: params.tags,
-              filters: params.filters,
-              // Several tracked properties in one note combine the same way
-              // several entries on one day do — see `fillEntriesByKey`.
-              aggregation: params.intensityConfig?.aggregation,
-            },
-            (page) => el.createSpan(`[](${page.file.name})`),
-          );
-
-          // Append codeblock parameters to TrackerData object
-          const trackerData = {
-            entries,
-            ...params,
-          } as unknown as TrackerData;
-
-          if (window.renderHeatmapTracker) {
-            // Append codeblock parameters to TrackerSettings object
-            window.renderHeatmapTracker(
-              el,
-              trackerData,
-              this.settings,
-              (root) => {
-                // Obsidian unloads the child once this block is re-rendered or
-                // its note is closed, which is when the tree has to go too.
-                const child = new MarkdownRenderChild(el);
-                child.register(() => root.unmount());
-                ctx.addChild(child);
-              },
-            );
-          }
-
-          renderEditButton(el, this.app, ctx, this.settings, params);
-
-          // An empty grid is a valid state, so the heatmap is still rendered —
-          // this only explains why every square is blank.
-          if (entries.length === 0) {
-            renderNoMatchesHint(el, {
-              property: String(params.property),
-              path: params.path ? String(params.path) : undefined,
-            });
-          }
-        } catch (e) {
-          console.warn(e);
-          renderCodeblockIssue(el, {
-            kind: "unexpected",
-            detail: (e as Error)?.message,
-          });
-        }
+        this.openInsertModal();
       },
     );
 
-    window.renderHeatmapTracker = getRenderHeatmapTracker(
+    this.registerMarkdownCodeBlockProcessor(
+      "heatmap-tracker",
+      (source, el, ctx) =>
+        renderHeatmapCodeblock(this.app, this.settings, source, el, ctx),
+    );
+
+    const renderHeatmapTracker = getRenderHeatmapTracker(
       this.app,
       this.settings,
       asyncHandler(() => this.saveSettings()),
     );
+    window.renderHeatmapTracker = renderHeatmapTracker;
+    registerHeatmapBasesView(this, this.settings, renderHeatmapTracker);
 
     // Old heatmap-calendar codeblocks keep calling this global. Serving it
     // means existing notes render as-is once the old plugin is disabled. If

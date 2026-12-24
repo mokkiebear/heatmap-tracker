@@ -1,5 +1,4 @@
 import { App, Component, MarkdownRenderer } from "obsidian";
-import katex from "katex";
 import {
   MATH_TOKEN_RE,
   MathSegment,
@@ -55,12 +54,21 @@ export function cleanRenderedDom(root: HTMLElement): void {
 }
 
 /** Replaces each math token left by `extractMath` with KaTeX's rendering of it. */
-export function insertMath(
+export async function insertMath(
   root: HTMLElement,
   math: MathSegment[],
   macros: LatexMacros,
-): void {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+): Promise<void> {
+  if (math.length === 0) return;
+
+  // KaTeX is 40% of the bundle and only a report with formulas needs it. It
+  // still ships in main.js, but this way it isn't run on every app start.
+  const { default: katex } = await import("katex");
+
+  const walker = root.ownerDocument.createTreeWalker(
+    root,
+    NodeFilter.SHOW_TEXT,
+  );
   const textNodes: Text[] = [];
   while (walker.nextNode()) textNodes.push(walker.currentNode as Text);
 
@@ -115,7 +123,7 @@ export async function renderBodyToHtml(
 ): Promise<string> {
   // Some post-processors only run on connected elements, so render into a
   // hidden node in the document rather than a detached one.
-  const host = document.body.createDiv({
+  const host = activeDocument.body.createDiv({
     cls: "markdown-rendered heatmap-tracker-offscreen-render",
   });
 
@@ -127,7 +135,7 @@ export async function renderBodyToHtml(
     await MarkdownRenderer.render(app, markdown, host, sourcePath, component);
     await settle(host);
     cleanRenderedDom(host);
-    insertMath(host, math, macros);
+    await insertMath(host, math, macros);
     return host.innerHTML;
   } finally {
     component.unload();

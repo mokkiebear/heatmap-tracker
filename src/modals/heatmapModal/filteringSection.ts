@@ -1,4 +1,5 @@
 import { Setting } from "obsidian";
+import i18n from "src/localization/i18n";
 import { normalizeTag } from "src/utils/dataviewEntries";
 import { ChipList } from "../components/ChipList";
 import { getVaultTags } from "../vaultSuggestions";
@@ -15,10 +16,8 @@ export function renderFilteringSection(
   contentEl: HTMLElement,
 ) {
   new Setting(contentEl)
-    .setName("Tags")
-    .setDesc(
-      "Only include notes with at least one of these tags (optional). Leave empty to include notes regardless of tags.",
-    );
+    .setName(i18n.t("heatmapForm.tags"))
+    .setDesc(i18n.t("heatmapForm.tagsDesc"));
 
   new ChipList(contentEl, {
     getValues: () => host.state.tags,
@@ -27,16 +26,14 @@ export function renderFilteringSection(
       host.state.tags = host.state.tags.filter((t) => t !== value);
     },
     getSuggestions: () => getVaultTags(host.app),
-    addPlaceholder: "Or type a tag (e.g. journal)",
-    emptyLabel: "No tag filter — notes of any tag are included.",
+    addPlaceholder: i18n.t("heatmapForm.tagPlaceholder"),
+    emptyLabel: i18n.t("heatmapForm.noTags"),
     onChange: () => host.refresh(),
   });
 
   new Setting(contentEl)
-    .setName("Additional conditions")
-    .setDesc(
-      'Optionally narrow results further by frontmatter value (e.g. only notes where "status" equals "done"). All conditions must match.',
-    );
+    .setName(i18n.t("heatmapForm.conditions"))
+    .setDesc(i18n.t("heatmapForm.conditionsDesc"));
 
   const filtersEl = contentEl.createDiv({
     cls: "heatmap-create-modal__filters",
@@ -51,7 +48,7 @@ export function renderFilteringSection(
       );
 
       row.addText((text) => {
-        text.setPlaceholder("Property");
+        text.setPlaceholder(i18n.t("heatmapForm.property"));
         text.inputEl.setAttribute("list", PROPERTY_DATALIST_ID);
         text.setValue(filter.property);
         text.onChange((value) => {
@@ -61,9 +58,9 @@ export function renderFilteringSection(
       });
 
       row.addDropdown((dropdown) => {
-        dropdown.addOption("equals", "Equals");
-        dropdown.addOption("contains", "Contains");
-        dropdown.addOption("notEmpty", "Is not empty");
+        dropdown.addOption("equals", i18n.t("heatmapForm.equals"));
+        dropdown.addOption("contains", i18n.t("heatmapForm.contains"));
+        dropdown.addOption("notEmpty", i18n.t("heatmapForm.notEmpty"));
         dropdown.setValue(filter.operator);
         dropdown.onChange((value) => {
           host.state.filters[index].operator = value as FilterOperator;
@@ -74,7 +71,7 @@ export function renderFilteringSection(
 
       if (filter.operator !== "notEmpty") {
         row.addText((text) => {
-          text.setPlaceholder("Value");
+          text.setPlaceholder(i18n.t("heatmapForm.value"));
           text.setValue(filter.value);
           text.onChange((value) => {
             host.state.filters[index].value = value;
@@ -86,7 +83,7 @@ export function renderFilteringSection(
       row.addExtraButton((btn) => {
         btn
           .setIcon("x")
-          .setTooltip("Remove condition")
+          .setTooltip(i18n.t("heatmapForm.removeCondition"))
           .onClick(() => {
             host.state.filters.splice(index, 1);
             renderFiltersEditor();
@@ -95,7 +92,7 @@ export function renderFilteringSection(
       });
     });
 
-    addListButton(filtersEl, "Add condition", () => {
+    addListButton(filtersEl, i18n.t("heatmapForm.addCondition"), () => {
       host.state.filters.push({ property: "", operator: "equals", value: "" });
       renderFiltersEditor();
       host.refresh();

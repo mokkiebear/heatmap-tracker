@@ -6,6 +6,7 @@ import {
   getDailyNoteSettings,
 } from "obsidian-daily-notes-interface";
 import { App, TFile, moment as obsidianMoment } from "obsidian";
+import i18n from "src/localization/i18n";
 import { trimSlashes } from "src/utils/path";
 // Type-only: erased at build time, so the `moment` package stays out of the
 // bundle. Obsidian's own `moment` export is typed as `typeof Moment` off an
@@ -55,7 +56,7 @@ export async function createNewFile(
 ): Promise<boolean> {
   const shouldCreate = await new ConfirmModal(
     app,
-    `Do you want to create a new file '${fileName}' at '${path}'?`,
+    i18n.t("confirm.createFile", { fileName, path }),
   ).openAndAwait();
 
   if (!shouldCreate) {
@@ -72,7 +73,10 @@ export async function createNewFile(
     // `vault.create` rejects when the parent folder doesn't exist or the path
     // was taken in the meantime.
     console.error(`Heatmap Tracker: could not create '${path}'.`, error);
-    notify(`* Heatmap Tracker *\nCould not create '${path}'.`, 5000);
+    notify(
+      `* Heatmap Tracker *\n${i18n.t("notices.couldNotCreate", { path })}`,
+      5000,
+    );
   }
 
   return true;
@@ -191,7 +195,10 @@ async function tryOpenDailyNote(
 
     const shouldCreate = await new ConfirmModal(
       app,
-      `No page found for ${date.format(format)}.\nCreate at: ${expectedPath}?`,
+      i18n.t("confirm.createDailyNote", {
+        date: date.format(format),
+        path: expectedPath,
+      }),
     ).openAndAwait();
 
     if (!shouldCreate) {
@@ -238,10 +245,7 @@ async function tryOpenFallbackFile(
   }
 
   await createNewFile(app, fileName, fileName, newTab);
-  notify(
-    `* Heatmap Tracker *\nWe tried to create/open a Daily Note, but something went wrong.\nTry to use:\n- 'filePath' for entry (page.file.path)\n- 'basePath' for trackerData object\n- 'customHref' to set a custom link\n- use 'daily notes' Obsidian's plugin`,
-    5000,
-  );
+  notify(`* Heatmap Tracker *\n${i18n.t("notices.dailyNoteFailed")}`, 5000);
 }
 
 /**
@@ -303,9 +307,6 @@ export async function handleBoxClick(
       "Heatmap Tracker: could not open the note for this box.",
       error,
     );
-    notify(
-      "* Heatmap Tracker *\nCould not open the note for this day. See the developer console for details.",
-      5000,
-    );
+    notify(`* Heatmap Tracker *\n${i18n.t("notices.couldNotOpen")}`, 5000);
   }
 }

@@ -1,4 +1,5 @@
 import { App, ButtonComponent, Modal, Setting } from "obsidian";
+import i18n from "src/localization/i18n";
 import { TrackerSettings } from "../types";
 import {
   HeatmapModalFormState,
@@ -21,16 +22,22 @@ import {
 } from "./heatmapModal/appearanceSections";
 import { HeatmapPreviewPanel } from "./heatmapModal/HeatmapPreviewPanel";
 
-/** Collapsible sections, in display order. */
-const SECTIONS: {
+/**
+ * Collapsible sections, in display order. A function, so the titles follow the
+ * language chosen at the time the form opens.
+ */
+const getSections = (): {
   title: string;
   render: (host: HeatmapFormHost, contentEl: HTMLElement) => void;
-}[] = [
-  { title: "Filtering", render: renderFilteringSection },
-  { title: "Layout & date range", render: renderLayoutSection },
-  { title: "Appearance", render: renderAppearanceSection },
-  { title: "Intensity scale", render: renderIntensitySection },
-  { title: "Visible elements & behavior", render: renderUiSection },
+}[] => [
+  { title: i18n.t("heatmapForm.filtering"), render: renderFilteringSection },
+  { title: i18n.t("heatmapForm.layoutAndDates"), render: renderLayoutSection },
+  { title: i18n.t("heatmapForm.appearance"), render: renderAppearanceSection },
+  {
+    title: i18n.t("heatmapForm.intensityScale"),
+    render: renderIntensitySection,
+  },
+  { title: i18n.t("heatmapForm.visibleElements"), render: renderUiSection },
 ];
 
 /**
@@ -68,7 +75,9 @@ export class HeatmapModal extends Modal {
 
     // Not `setTitle()`: it needs Obsidian 1.5.1, minAppVersion is 1.4.0.
     this.titleEl.setText(
-      this.isEditing ? "Edit Heatmap Tracker" : "Create new Heatmap Tracker",
+      this.isEditing
+        ? i18n.t("commands.editHeatmap")
+        : i18n.t("heatmapForm.createTitle"),
     );
 
     const host: HeatmapFormHost = {
@@ -89,7 +98,7 @@ export class HeatmapModal extends Modal {
     // Everything needed for a working heatmap stays visible; the rest is one
     // click away, so the form reads as "3 fields" rather than "40 settings".
     renderEssentialsSection(host, fieldsEl);
-    SECTIONS.forEach(({ title, render }) =>
+    getSections().forEach(({ title, render }) =>
       render(host, addCollapsibleSection(fieldsEl, title)),
     );
 
@@ -115,7 +124,11 @@ export class HeatmapModal extends Modal {
       .addButton((btn) => {
         this.submitButton = btn;
         btn
-          .setButtonText(this.isEditing ? "Save changes" : "Insert Heatmap")
+          .setButtonText(
+            this.isEditing
+              ? i18n.t("heatmapForm.saveChanges")
+              : i18n.t("commands.insertHeatmap"),
+          )
           .setCta()
           .onClick(() => {
             if (validateHeatmapForm(this.formState).length > 0) return;

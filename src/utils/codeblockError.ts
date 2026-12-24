@@ -134,6 +134,14 @@ export function renderCodeblockIssue(
   }
 }
 
+/** A quiet explanation shown under a heatmap that is empty but not broken. */
+export function renderHint(el: HTMLElement, title: string, text: string): void {
+  const body = createCard(el, "hint", "info");
+
+  append(body, "div", { cls: "heatmap-tracker-message__title", text: title });
+  append(body, "p", { cls: "heatmap-tracker-message__text", text });
+}
+
 /**
  * Rendered *under* a heatmap that came back empty. An empty grid is a legitimate
  * state — a vault that hasn't been filled in yet — so this explains rather than
@@ -143,16 +151,11 @@ export function renderNoMatchesHint(
   el: HTMLElement,
   { property, path }: { property: string; path?: string },
 ): void {
-  const body = createCard(el, "hint", "info");
-
-  append(body, "div", {
-    cls: "heatmap-tracker-message__title",
-    text: i18n.t("errors.noMatches.title"),
-  });
-  append(body, "p", {
-    cls: "heatmap-tracker-message__text",
-    text: path
+  renderHint(
+    el,
+    i18n.t("errors.noMatches.title"),
+    path
       ? i18n.t("errors.noMatches.body", { property, path })
       : i18n.t("errors.noMatches.bodyNoPath", { property }),
-  });
+  );
 }

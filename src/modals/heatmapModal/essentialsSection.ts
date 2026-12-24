@@ -1,4 +1,5 @@
 import { Setting } from "obsidian";
+import i18n from "src/localization/i18n";
 import { ChipList } from "../components/ChipList";
 import { getVaultProperties } from "../vaultSuggestions";
 import {
@@ -16,11 +17,12 @@ export function renderEssentialsSection(
   host: HeatmapFormHost,
   contentEl: HTMLElement,
 ) {
-  new Setting(contentEl)
-    .setName("Properties to track")
-    .setDesc(
-      "Frontmatter key(s) to read from your notes (e.g. 'exercise: 10' or 'reading: true'). Add more than one to combine their values on the same heatmap — summed, or averaged if \"Combine values by\" is set to Average.",
-    );
+  new Setting(contentEl).setName(i18n.t("heatmapForm.properties")).setDesc(
+    i18n.t("heatmapForm.propertiesDesc", {
+      setting: i18n.t("heatmapForm.combine"),
+      average: i18n.t("heatmapForm.average"),
+    }),
+  );
 
   const propertyChipList = new ChipList(contentEl, {
     getValues: () => host.state.properties,
@@ -29,8 +31,8 @@ export function renderEssentialsSection(
       host.state.properties = host.state.properties.filter((p) => p !== value);
     },
     getSuggestions: () => getVaultProperties(host.app, host.state.path),
-    addPlaceholder: "Or type a custom property name",
-    emptyLabel: "No properties selected yet.",
+    addPlaceholder: i18n.t("heatmapForm.propertyPlaceholder"),
+    emptyLabel: i18n.t("heatmapForm.noProperties"),
     onChange: () => host.refresh(),
   });
 
@@ -38,8 +40,8 @@ export function renderEssentialsSection(
     host,
     contentEl,
     "path",
-    "Folder path",
-    "Folder to search for notes in (optional). Leave blank to search the whole vault.",
+    i18n.t("heatmapForm.path"),
+    i18n.t("heatmapForm.pathDesc"),
     () => {
       propertyChipList.refreshSuggestions();
       refreshPropertyDatalist();
@@ -50,8 +52,8 @@ export function renderEssentialsSection(
     host,
     contentEl,
     "heatmapTitle",
-    "Title",
-    'Displayed above the heatmap. Stored as "heatmapTitle".',
+    i18n.t("heatmapForm.title"),
+    i18n.t("heatmapForm.titleDesc"),
   );
 
   // The property datalist is shared with the filter rows further down, so it

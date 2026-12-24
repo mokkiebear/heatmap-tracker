@@ -1,4 +1,5 @@
 import { IHeatmapView, TrackerData } from "../types";
+import i18n from "src/localization/i18n";
 import { getCurrentFullYear } from "../utils/date";
 
 export type DateRangeMode = "full-year" | "days" | "months" | "custom";
@@ -225,25 +226,25 @@ export function validateHeatmapForm(state: HeatmapModalFormState): string[] {
   const errors: string[] = [];
 
   if (state.properties.filter(Boolean).length === 0) {
-    errors.push("Select or add at least one property to track.");
+    errors.push(i18n.t("heatmapForm.errors.property"));
   }
 
   if (!Number.isFinite(state.year)) {
-    errors.push("Enter a valid year.");
+    errors.push(i18n.t("heatmapForm.errors.year"));
   }
 
   if (
     state.dateRangeMode === "days" &&
     parsePositiveInt(state.daysToShow) === undefined
   ) {
-    errors.push("Enter a positive number of days to show.");
+    errors.push(i18n.t("heatmapForm.errors.days"));
   }
 
   if (
     state.dateRangeMode === "months" &&
     parsePositiveInt(state.monthsToShow) === undefined
   ) {
-    errors.push("Enter a positive number of months to show.");
+    errors.push(i18n.t("heatmapForm.errors.months"));
   }
 
   if (state.dateRangeMode === "custom") {
@@ -251,9 +252,9 @@ export function validateHeatmapForm(state: HeatmapModalFormState): string[] {
     const validEnd = ISO_DATE_RE.test(state.endDate);
 
     if (!validStart || !validEnd) {
-      errors.push("Enter valid start and end dates (YYYY-MM-DD).");
+      errors.push(i18n.t("heatmapForm.errors.dates"));
     } else if (state.startDate > state.endDate) {
-      errors.push("Start date must not be after end date.");
+      errors.push(i18n.t("heatmapForm.errors.dateOrder"));
     }
   }
 
@@ -261,7 +262,7 @@ export function validateHeatmapForm(state: HeatmapModalFormState): string[] {
     state.useCustomColors &&
     state.customColors.filter(Boolean).length === 0
   ) {
-    errors.push("Add at least one custom color, or turn off custom colors.");
+    errors.push(i18n.t("heatmapForm.errors.customColors"));
   }
 
   const scaleStart = parseOptionalNumber(state.scaleStart);
@@ -271,11 +272,11 @@ export function validateHeatmapForm(state: HeatmapModalFormState): string[] {
     scaleEnd !== undefined &&
     scaleStart > scaleEnd
   ) {
-    errors.push("Intensity scale start must not be greater than scale end.");
+    errors.push(i18n.t("heatmapForm.errors.scaleOrder"));
   }
 
   if (state.filters.some((f) => f.property.trim() === "")) {
-    errors.push("Each filter condition needs a property.");
+    errors.push(i18n.t("heatmapForm.errors.filterProperty"));
   }
   if (
     state.filters.some(
@@ -285,7 +286,11 @@ export function validateHeatmapForm(state: HeatmapModalFormState): string[] {
         f.value.trim() === "",
     )
   ) {
-    errors.push('Each filter condition needs a value, or use "Is not empty".');
+    errors.push(
+      i18n.t("heatmapForm.errors.filterValue", {
+        notEmpty: i18n.t("heatmapForm.notEmpty"),
+      }),
+    );
   }
 
   return errors;
@@ -446,7 +451,8 @@ export function buildPreviewTrackerData(
   return {
     ...config,
     entries,
-    heatmapTitle: state.heatmapTitle || "Preview title",
-    heatmapSubtitle: state.heatmapSubtitle || "Preview subtitle",
+    heatmapTitle: state.heatmapTitle || i18n.t("heatmapForm.previewTitle"),
+    heatmapSubtitle:
+      state.heatmapSubtitle || i18n.t("heatmapForm.previewSubtitle"),
   };
 }

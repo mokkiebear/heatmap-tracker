@@ -6,6 +6,7 @@ import {
   BUILTIN_PRESETS,
   RANGE_UNITS,
 } from "src/views/ExportView/rangePresets";
+import { IHeatmapView } from "src/types";
 import { TOGGLE_GROUPS } from "src/views/ExportView/ExportOptionsForm";
 
 const SKIP_DIRS = new Set(["__tests__", "localization", "test-utils"]);
@@ -68,6 +69,10 @@ describe("translation keys used in src", () => {
  * families that use one are checked against their real source of truth.
  */
 describe("keys built from a template literal", () => {
+  it.each(Object.values(IHeatmapView))("names the %s view", (view) => {
+    expect(i18n.t(`view.${view}`)).not.toBe(`view.${view}`);
+  });
+
   it.each(Object.keys(TrackerDataSchema.shape))(
     "documents the %s parameter",
     (name) => {

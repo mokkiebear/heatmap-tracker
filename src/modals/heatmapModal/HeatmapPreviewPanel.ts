@@ -1,10 +1,10 @@
 import { App } from "obsidian";
+import i18n from "src/localization/i18n";
 import React from "react";
-import { Root } from "react-dom/client";
 import { Entry, TrackerSettings } from "src/types";
 import { getDataviewApi } from "src/utils/dataviewApi";
 import { buildEntriesFromDataview } from "src/utils/dataviewEntries";
-import { renderApp } from "src/render";
+import { MountedHeatmap, renderApp } from "src/render";
 import ReactApp from "src/App";
 import {
   HeatmapModalFormState,
@@ -24,7 +24,7 @@ export class HeatmapPreviewPanel {
   private errorsEl: HTMLElement;
   private matchesEl: HTMLElement;
   private previewContainer: HTMLDivElement;
-  private previewRoot: Root | null = null;
+  private preview: MountedHeatmap | null = null;
   private timer: number | null = null;
 
   constructor(
@@ -36,7 +36,7 @@ export class HeatmapPreviewPanel {
       cls: "heatmap-create-modal__errors",
     });
     containerEl.createEl("h3", {
-      text: "Preview",
+      text: i18n.t("heatmapForm.preview"),
       cls: "heatmap-create-modal__section-heading",
     });
     this.matchesEl = containerEl.createDiv({
@@ -68,12 +68,12 @@ export class HeatmapPreviewPanel {
       window.clearTimeout(this.timer);
       this.timer = null;
     }
-    this.previewRoot?.unmount();
-    this.previewRoot = null;
+    this.preview?.unmount();
+    this.preview = null;
   }
 
   private update(state: HeatmapModalFormState) {
-    this.previewRoot?.unmount();
+    this.preview?.unmount();
     this.previewContainer.empty();
 
     const entries = this.getPreviewEntries(state);
@@ -89,8 +89,8 @@ export class HeatmapPreviewPanel {
       this.settings,
       buildPreviewTrackerData(state, entries),
       React.createElement(ReactApp),
-      (root) => {
-        this.previewRoot = root;
+      (heatmap) => {
+        this.preview = heatmap;
       },
     );
   }
@@ -132,9 +132,9 @@ export class HeatmapPreviewPanel {
     const noDataview = !getDataviewApi(this.app);
     this.matchesEl.toggleClass("is-empty", count === 0 || noDataview);
     this.matchesEl.textContent = noDataview
-      ? "Dataview is not available, so no notes can be matched."
+      ? i18n.t("heatmapForm.noDataview")
       : count === 0
-        ? "No matching notes found — check the property name and folder path."
-        : `${count} matching ${count === 1 ? "note" : "notes"} found.`;
+        ? i18n.t("heatmapForm.noMatches")
+        : i18n.t("heatmapForm.matches", { count });
   }
 }

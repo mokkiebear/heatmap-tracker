@@ -419,6 +419,7 @@ export function createSpan(): HTMLSpanElement {
 
 // Obsidian's other global DOM helpers, as far as the plugin uses them.
 Object.assign(globalThis, {
+  activeDocument: document,
   createFragment: (): DocumentFragment => document.createDocumentFragment(),
   createEl: <K extends keyof HTMLElementTagNameMap>(
     tag: K,
@@ -429,9 +430,77 @@ Object.assign(globalThis, {
 // takes it from here rather than bundling a second copy.
 export { default as moment } from "moment";
 
+/** Obsidian's lifecycle: whatever was registered runs once, on unload. */
 export class Component {
-  load(): void {}
-  unload(): void {}
+  private cleanups: (() => void)[] = [];
+
+  load(): void {
+    this.onload();
+  }
+  unload(): void {
+    this.cleanups.splice(0).forEach((cleanup) => cleanup());
+    this.onunload();
+  }
+  onload(): void {}
+  onunload(): void {}
+  register(cleanup: () => void): void {
+    this.cleanups.push(cleanup);
+  }
+  registerEvent(ref: { off?: () => void }): void {
+    this.register(() => ref.off?.());
+  }
+}
+
+export class MarkdownRenderChild extends Component {
+  constructor(public containerEl: HTMLElement) {
+    super();
+  }
+}
+
+export abstract class BasesView extends Component {
+  config: unknown;
+  data: unknown;
+}
+
+// The values a base hands to its views.
+export abstract class Value {
+  abstract isTruthy(): boolean;
+}
+class PrimitiveValue<T> extends Value {
+  constructor(private value: T) {
+    super();
+  }
+  toString() {
+    return String(this.value);
+  }
+  isTruthy() {
+    return Boolean(this.value);
+  }
+}
+export class NumberValue extends PrimitiveValue<number> {}
+export class StringValue extends PrimitiveValue<string> {}
+export class BooleanValue extends PrimitiveValue<boolean> {}
+export class NullValue extends Value {
+  toString() {
+    return "null";
+  }
+  isTruthy() {
+    return false;
+  }
+}
+export class DateValue extends Value {
+  constructor(private iso: string) {
+    super();
+  }
+  toString() {
+    return this.iso;
+  }
+  dateOnly() {
+    return new DateValue(this.iso.slice(0, 10));
+  }
+  isTruthy() {
+    return true;
+  }
 }
 
 /** Stand-in for the app's renderer: one paragraph per line. */
@@ -450,3 +519,8 @@ export const MarkdownRenderer = {
     });
   },
 };
+
+/** The mock stands in for a current Obsidian. */
+export function requireApiVersion(_version: string): boolean {
+  return true;
+}

@@ -6,11 +6,10 @@
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
 import { act } from "@testing-library/react";
-import type { Root } from "react-dom/client";
 import { App } from "obsidian";
 
 import i18n from "src/localization/i18n";
-import { getRenderHeatmapTracker } from "src/render";
+import { getRenderHeatmapTracker, MountedHeatmap } from "src/render";
 import { makeSettings, makeTrackerData } from "src/test-utils";
 
 setFlagsFromString("--expose_gc");
@@ -22,20 +21,25 @@ const listenerCount = () =>
 const renderHeatmap = getRenderHeatmapTracker(new App(), makeSettings());
 
 describe("heatmap lifecycle", () => {
-  it("hands its root to the caller, and unmounting it unsubscribes", async () => {
+  it("hands itself to the caller, and unmounting it unsubscribes", async () => {
     const before = listenerCount();
     const el = document.createElement("div");
-    let root: Root | undefined;
+    let heatmap: MountedHeatmap | undefined;
 
     await act(async () => {
-      renderHeatmap(el, makeTrackerData({ year: 2024 }), undefined, (r) => {
-        root = r;
-      });
+      renderHeatmap(
+        el,
+        makeTrackerData({ year: 2024 }),
+        undefined,
+        (mounted) => {
+          heatmap = mounted;
+        },
+      );
     });
     expect(el.querySelector(".heatmap-tracker__container")).not.toBeNull();
     expect(listenerCount()).toBeGreaterThan(before);
 
-    await act(async () => root?.unmount());
+    await act(async () => heatmap?.unmount());
     expect(listenerCount()).toBe(before);
   });
 

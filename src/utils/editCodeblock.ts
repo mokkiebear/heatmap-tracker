@@ -7,6 +7,7 @@ import {
   stringifyYaml,
 } from "obsidian";
 
+import i18n from "src/localization/i18n";
 import { HeatmapModal } from "src/modals/HeatmapModal";
 import { TrackerSettings } from "src/types";
 import { asyncHandler } from "src/utils/asyncHandler";
@@ -58,9 +59,10 @@ export function renderEditButton(
 ): void {
   el.addClass("heatmap-tracker-editable");
 
+  const label = i18n.t("commands.editHeatmap");
   const button = el.createEl("button", {
     cls: "heatmap-tracker-edit-button",
-    attr: { "aria-label": "Edit heatmap", title: "Edit heatmap" },
+    attr: { "aria-label": label, title: label },
   });
   setIcon(button, "pencil");
 
@@ -76,9 +78,7 @@ export function renderEditButton(
           stringifyYaml(result),
         );
         if (!written) {
-          new Notice(
-            "Heatmap Tracker: could not locate this codeblock to update it.",
-          );
+          new Notice(`Heatmap Tracker: ${i18n.t("notices.codeblockNotFound")}`);
         }
       }),
       params,

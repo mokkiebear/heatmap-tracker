@@ -1,5 +1,5 @@
 import i18n from "src/localization/i18n";
-import katex from "katex";
+import { version as katexVersion } from "katex/package.json";
 import { ReportDay, ReportModel } from "src/utils/report/reportModel";
 import { escapeHtml } from "src/utils/report/heatmapHtml";
 import { formatDayLabel, formatWeekLabel } from "src/utils/report/dateLabels";
@@ -74,7 +74,7 @@ export function buildReportHtml(
     week.days.some((day) => day.bodyHtml?.includes('class="katex')),
   );
   const katexCss = hasMath
-    ? `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@${katex.version}/dist/katex.min.css" />\n`
+    ? `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@${katexVersion}/dist/katex.min.css" />\n`
     : "";
 
   return `<!doctype html>

@@ -15,6 +15,11 @@
 @use "./styles/heatmap-export.scss";
 @use "./styles/heatmap-message.scss";
 
+/// A base gives its views the whole pane, edge to edge.
+.heatmap-tracker-bases-view {
+  padding: var(--size-4-2);
+}
+
 /// Every view that can host a heatmap grid. `__container` is the inner element
 /// App.tsx renders; `-container` is the outer wrapper from render.tsx and the
 /// modal. Similar names, genuinely different elements.

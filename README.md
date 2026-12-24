@@ -36,7 +36,7 @@ You already write things down in Obsidian. Heatmap Tracker reads those notes and
 
 Add `steps: 8420` to a daily note and you get a heatmap. Add `mood: 4` and you get another. Every filled square is clickable and opens the note behind it; every empty square offers to create it.
 
-- **Zero-config for frontmatter.** Run **Insert Heatmap Tracker**, fill in a form with a live preview, done — no YAML, no JavaScript. Every heatmap stays editable from the same form.
+- **Zero-config for frontmatter.** Run **Insert heatmap**, fill in a form with a live preview, done — no YAML, no JavaScript. Every heatmap stays editable from the same form.
 - **Fully scriptable when you need it.** A `dataviewjs` escape hatch gives you complete control over the dataset.
 - **Everything stays local.** Your notes are the database.
 
@@ -48,6 +48,7 @@ Add `steps: 8420` to a daily note and you get a heatmap. Add `mood: 4` and you g
 - [Quick start](#-quick-start)
 - [Use cases](#-use-cases)
 - [Codeblock usage](#-codeblock-usage)
+- [Bases view (no Dataview needed)](#-bases-view-no-dataview-needed)
 - [Advanced usage (`dataviewjs`)](#-advanced-usage-dataviewjs)
 - [Migrating from Heatmap Calendar](#-migrating-from-heatmap-calendar)
 - [Configuration reference](#-configuration-reference)
@@ -72,7 +73,9 @@ Add `steps: 8420` to a daily note and you get a heatmap. Add `mood: 4` and you g
 
 Or open this link from inside Obsidian: [**Install Heatmap Tracker**](https://obsidian.md/plugins?id=heatmap-tracker).
 
-### Install Dataview (required)
+### Install Dataview
+
+Needed for codeblocks. You can skip it if you only use the [Bases view](#-bases-view-no-dataview-needed).
 
 Heatmap Tracker uses [**Dataview**](https://blacksmithgu.github.io/obsidian-dataview/) to read data out of your notes. Install and enable it the same way. For the `dataviewjs` examples below, also enable **Dataview → Settings → Enable JavaScript Queries**.
 
@@ -86,7 +89,7 @@ Heatmap Tracker uses [**Dataview**](https://blacksmithgu.github.io/obsidian-data
 
 Install [BRAT](https://github.com/TfTHacker/obsidian42-brat), then run **BRAT: Add a beta plugin for testing** and enter `mokkiebear/heatmap-tracker`.
 
-**Requirements:** Obsidian 1.4.0+, desktop and mobile, Dataview plugin.
+**Requirements:** Obsidian 1.4.0+, desktop and mobile. Codeblocks need the Dataview plugin; the Bases view needs Obsidian 1.10+.
 
 ---
 
@@ -102,9 +105,9 @@ steps: 8420
 
 Numbers work (`steps: 8420`), and so do booleans — `meditated: true` simply counts as `1`.
 
-**2. Add the heatmap — use the modal.** Run **`Insert Heatmap Tracker`** from the command palette, or click the Heatmap Tracker icon in the left ribbon. This is the **recommended way to use the plugin**: the form has a live preview, tells you how many notes currently match, and writes the codeblock for you. Everything beyond the essentials is tucked into collapsed sections, so you only see what you need.
+**2. Add the heatmap — use the modal.** Run **`Insert heatmap`** from the command palette, or click the Heatmap Tracker icon in the left ribbon. This is the **recommended way to use the plugin**: the form has a live preview, tells you how many notes currently match, and writes the codeblock for you. Everything beyond the essentials is tucked into collapsed sections, so you only see what you need.
 
-<img alt="Insert Heatmap Tracker modal" src="https://github.com/user-attachments/assets/c41b5f2f-56d3-4cd3-9566-37e0390896af">
+<img alt="Insert heatmap modal" src="https://github.com/user-attachments/assets/c41b5f2f-56d3-4cd3-9566-37e0390896af">
 
 Changed your mind later? Hover any rendered heatmap and click the **pencil** in its corner — the same form reopens with that heatmap's settings and rewrites its codeblock on save. No hand-editing YAML.
 
@@ -144,7 +147,7 @@ Every one of these has a working example in the [Example Vault](https://github.c
 
 ## 🧩 Codeblock usage
 
-The `heatmap-tracker` codeblock handles frontmatter tracking out of the box. The [**Insert Heatmap Tracker** modal](#-quick-start) writes and edits it for you — the reference below is for anyone who prefers typing YAML, or wants to know what the modal produces.
+The `heatmap-tracker` codeblock handles frontmatter tracking out of the box. The [**Insert heatmap** modal](#-quick-start) writes and edits it for you — the reference below is for anyone who prefers typing YAML, or wants to know what the modal produces.
 
 ### Single property
 
@@ -194,6 +197,35 @@ Each `filters` entry takes:
 - `property` — the frontmatter key to check.
 - `operator` — `equals`, `contains`, or `notEmpty`.
 - `value` — compared against the property's value (not needed for `notEmpty`).
+
+The heatmap follows your notes: change a tracked property and the square updates a moment later, without reopening the note.
+
+---
+
+## 🧱 Bases view (no Dataview needed)
+
+On Obsidian 1.10 and later, Heatmap Tracker adds a **Heatmap** view to [Bases](https://help.obsidian.md/bases). Open a base, add a view and pick **Heatmap** as its type. The base's own filters decide which notes count. The view has four options:
+
+| Option | Description |
+|---|---|
+| **Value** | Property or formula that colors the day. Checkboxes count as 1 or 0. Unset → every note counts as 1, so the heatmap shows notes per day. |
+| **Date** | Property that dates the note, such as `date` or the file's created time. Unset → the date in the note's name, read in your Daily Notes format. |
+| **Layout** | The same choices as [`layout`](#layout). |
+| **Palette** | Any palette from the plugin settings. |
+
+You can also write the view by hand, in a `.base` file or a `base` codeblock:
+
+````markdown
+```base
+filters: file.inFolder("daily notes")
+views:
+  - type: heatmap-tracker
+    name: Steps
+    valueProperty: note.steps
+```
+````
+
+Notes without a date or without the chosen property are left out. Several notes on one day add up.
 
 ---
 
@@ -613,7 +645,7 @@ All of these preferences persist across sessions, so you only set them up once.
 <details>
 <summary><b>Create and edit without writing YAML</b> — the recommended way to use the plugin</summary>
 <br>
-<b>Insert Heatmap Tracker</b> (command palette or ribbon icon) opens a form with a live preview of the actual heatmap and a count of how many notes currently match your property, folder and tags — so a misspelled property name is obvious immediately rather than looking like an empty year.
+<b>Insert heatmap</b> (command palette or ribbon icon) opens a form with a live preview of the actual heatmap and a count of how many notes currently match your property, folder and tags — so a misspelled property name is obvious immediately rather than looking like an empty year.
 
 Only the essentials are shown up front (properties to track, folder, title); filtering, layout, appearance, intensity and visibility live in collapsed sections.
 
@@ -694,7 +726,7 @@ Show all weeks, only even, only odd, or none — configurable in plugin settings
 </details>
 
 <details>
-<summary><b>Insert Heatmap Tracker command</b> — add a tracker without writing YAML</summary>
+<summary><b>Insert heatmap command</b> — add a tracker without writing YAML</summary>
 <br>
 An interactive modal builds the codeblock for you and inserts it at the cursor.
 </details>
@@ -812,7 +844,7 @@ Images and embeds that you put in your notes yourself still load from wherever t
 <summary><b>Can I use it without Dataview?</b></summary>
 <br>
 
-The `heatmap-tracker` codeblock needs Dataview. But `renderHeatmapTracker(container, trackerData)` accepts any `entries` array, so any JavaScript that can build that array works — Dataview is simply the most convenient source.
+Yes, with the [Bases view](#-bases-view-no-dataview-needed) on Obsidian 1.10+. The `heatmap-tracker` codeblock does need Dataview. `renderHeatmapTracker(container, trackerData)` accepts any `entries` array, so any JavaScript that can build that array works too.
 </details>
 
 Still stuck? [Open an issue](https://github.com/mokkiebear/heatmap-tracker/issues/new/choose) — include your codeblock, a sample note's frontmatter, and your Obsidian and plugin versions.
