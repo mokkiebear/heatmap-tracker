@@ -63,6 +63,7 @@ export function getRenderHeatmapTracker(
     el: HTMLElement,
     inputTrackerData: unknown = DEFAULT_TRACKER_DATA,
     settings: TrackerSettings = pluginSettings,
+    onRootCreated?: (root: Root) => void,
   ) {
     const container = el.createDiv({
       cls: "heatmap-tracker-container",
@@ -77,7 +78,7 @@ export function getRenderHeatmapTracker(
       settings,
       inputTrackerData,
       <ReactApp />,
-      undefined,
+      onRootCreated,
       onSettingsChange,
     );
   };

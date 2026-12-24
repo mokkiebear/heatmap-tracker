@@ -1,5 +1,6 @@
 import {
   MarkdownPostProcessorContext,
+  MarkdownRenderChild,
   MarkdownView,
   Notice,
   parseYaml,
@@ -21,6 +22,7 @@ import {
 } from "./utils/codeblockError";
 import i18n from "./localization/i18n";
 import { getRenderHeatmapTracker } from "./render";
+import type { Root } from "react-dom/client";
 import { DEFAULT_SETTINGS } from "./constants/defaultSettings";
 import { HeatmapModal } from "./modals/HeatmapModal";
 import { renderEditButton } from "./utils/editCodeblock";
@@ -42,6 +44,7 @@ declare global {
       el: HTMLElement,
       trackerData: TrackerData,
       settings: TrackerSettings,
+      onRootCreated?: (root: Root) => void,
     ) => void;
     /** Drop-in for the unmaintained heatmap-calendar plugin. */
     renderHeatmapCalendar?: (
@@ -159,7 +162,18 @@ export default class HeatmapTrackerPlugin extends Plugin {
 
           if (window.renderHeatmapTracker) {
             // Append codeblock parameters to TrackerSettings object
-            window.renderHeatmapTracker(el, trackerData, this.settings);
+            window.renderHeatmapTracker(
+              el,
+              trackerData,
+              this.settings,
+              (root) => {
+                // Obsidian unloads the child once this block is re-rendered or
+                // its note is closed, which is when the tree has to go too.
+                const child = new MarkdownRenderChild(el);
+                child.register(() => root.unmount());
+                ctx.addChild(child);
+              },
+            );
           }
 
           renderEditButton(el, this.app, ctx, this.settings, params);

@@ -83,11 +83,29 @@ function interpolate(template: string, params?: TranslationParams): string {
 
 type LanguageListener = (language: string) => void;
 
+interface ListenerRef {
+  deref(): LanguageListener | undefined;
+}
+
+/** Falls back to a strong reference on WebViews that predate `WeakRef`. */
+function refTo(listener: LanguageListener): ListenerRef {
+  return typeof WeakRef === "undefined"
+    ? { deref: () => listener }
+    : new WeakRef(listener);
+}
+
 class I18n {
   /** Not readonly to callers by accident: mutate only via `changeLanguage`. */
   language = FALLBACK_LANGUAGE;
 
-  private readonly listeners = new Set<LanguageListener>();
+  /**
+   * Weak, because this object outlives every heatmap. A `dataviewjs` block gives
+   * us no unload hook, and Dataview simply empties the element when it re-runs
+   * the block; a strong listener would keep each discarded tree in memory for
+   * the rest of the session. Checking `isConnected` instead is not an option:
+   * Obsidian detaches off-screen sections and attaches the same nodes again.
+   */
+  private readonly listeners = new Set<ListenerRef>();
 
   t = (key: string, params?: TranslationParams): string => {
     const template =
@@ -114,15 +132,29 @@ class I18n {
     }
 
     this.language = next;
-    for (const listener of [...this.listeners]) {
-      listener(next);
+    this.dropCollectedListeners();
+    for (const ref of [...this.listeners]) {
+      ref.deref()?.(next);
     }
   };
 
+  /**
+   * The listener is held weakly: the caller must keep its own reference to it
+   * for as long as it wants the calls. A component's state setter qualifies,
+   * an inline arrow function does not.
+   */
   onLanguageChanged = (listener: LanguageListener): (() => void) => {
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
+    this.dropCollectedListeners();
+    const ref = refTo(listener);
+    this.listeners.add(ref);
+    return () => this.listeners.delete(ref);
   };
+
+  private dropCollectedListeners(): void {
+    for (const ref of [...this.listeners]) {
+      if (!ref.deref()) this.listeners.delete(ref);
+    }
+  }
 }
 
 const i18n = new I18n();
