@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 ### Fixed
 - The create/edit window and the export dialogs no longer call a method added in Obsidian 1.5.1. The plugin supports Obsidian 1.4.0 and up, where that method is missing.
 
+### Security
+- Updated `zod`, which could run out of memory while validating oversized collections ([GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)).
+
 ## [2.16.1] - 2026-12-24
 
 ### Fixed
