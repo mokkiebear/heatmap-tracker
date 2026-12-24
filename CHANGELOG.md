@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+## [2.16.3] - 2026-12-24
+
 ### Changed
 - Updated Preact, the library that renders the heatmap, from version 10 to 11. Nothing should look or work differently.
 - CI also runs the test suite on Preact, which is what the plugin ships. Until now the tests only ran on React.
