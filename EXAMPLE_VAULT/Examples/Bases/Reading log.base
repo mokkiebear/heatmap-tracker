@@ -1,0 +1,19 @@
+filters:
+  and:
+    - file.inFolder("Examples/Bases/Books")
+    - file.hasTag("book")
+views:
+  - type: heatmap-tracker
+    name: Pages by finish date
+    dateProperty: note.finished
+    valueProperty: note.pages
+  - type: heatmap-tracker
+    name: Books per month
+    dateProperty: note.finished
+    layout: monthly
+  - type: table
+    name: All books
+    order:
+      - file.name
+      - finished
+      - pages

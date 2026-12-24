@@ -3,6 +3,8 @@
 Here you can find various examples of how to use the Heatmap Tracker.
 
 ## 🆕 New Examples
+- [[Bases examples|Bases view (no Dataview needed)]]
+- [[Codeblock examples|Codeblock without JavaScript]]
 - [[Habit Tracker/Exercise|Habit Tracker (Boolean)]]
 - [[Mood Tracker/Daily Mood|Mood Tracker (1-5 Scale)]]
 - [[Project Progress/Project Alpha|Project Progress (%)]]

@@ -1,0 +1,15 @@
+filters: file.inFolder("daily notes")
+views:
+  - type: heatmap-tracker
+    name: Steps
+    valueProperty: note.steps
+  - type: heatmap-tracker
+    name: Exercise
+    valueProperty: note.exercise
+  - type: heatmap-tracker
+    name: Mood by month
+    valueProperty: note.mood
+    layout: monthly
+    palette: danger
+  - type: heatmap-tracker
+    name: Notes per day

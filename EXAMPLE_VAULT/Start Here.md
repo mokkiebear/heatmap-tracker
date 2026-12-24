@@ -4,7 +4,7 @@ This vault is designed to help you understand and use the **Heatmap Tracker** pl
 
 ## 🚀 Getting Started
 
-1. **Install Prerequisites**: Ensure you have both **Dataview** and **Heatmap Tracker** plugins installed and enabled in *Settings -> Community Plugins*.
+1. **Install Prerequisites**: Ensure you have both **Dataview** and **Heatmap Tracker** plugins installed and enabled in *Settings -> Community Plugins*. The [[Bases examples]] work without Dataview, on Obsidian 1.10 or later.
 2. **Explore Examples**: Check out the [[Examples]] folder to see different ways to use the tracker.
 3. **Read the Docs**: The [[Documentation with Examples/index|Documentation]] folder contains detailed information on how to configure your trackers.
 
