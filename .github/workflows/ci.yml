@@ -54,6 +54,10 @@ jobs:
       - name: Test (America/New_York)
         run: npm run test:usa
 
+      # The steps above run on real React; the plugin ships Preact.
+      - name: Test (Preact)
+        run: npm run test:preact
+
       - name: Build
         run: npm run build
 

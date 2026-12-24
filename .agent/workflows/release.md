@@ -6,7 +6,7 @@ Full detail and the rationale for each gate: [RELEASING.md](../../RELEASING.md).
 
 1. Verify the tree. All three must pass before a tag exists.
 ```bash
-npm run verify && npm run verify:tz && npm run build
+npm run verify && npm run verify:tz && npm run test:preact && npm run build
 ```
 
 2. Make sure `CHANGELOG.md` has a non-empty `## [Unreleased]` section for this

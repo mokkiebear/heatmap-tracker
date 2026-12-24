@@ -9,6 +9,7 @@ React (aliased to Preact at build time), bundled with esbuild.
 npm run verify      # type-check + lint + format:check + test — run before every commit
 npm run verify:tz   # same suite under TZ=utc and TZ=America/New_York
 npm test            # jest only (~8s, 555 tests)
+npm run test:preact # same suite on Preact, which is what the bundle ships; plain jest uses React
 npx jest src/utils/__tests__/date.spec.ts   # single file while iterating
 npm run build       # tsc --noEmit + esbuild production bundle into build/
 npm run dev         # watch build, copies into EXAMPLE_VAULT for hot-reload
@@ -18,8 +19,8 @@ npm run format      # prettier --write
 ```
 
 `npm run verify` runs the same checks as [ci.yml](.github/workflows/ci.yml) in the
-same order. Green locally means green in CI. CI additionally runs `verify:tz` and
-`build`.
+same order. Green locally means green in CI. CI additionally runs `verify:tz`,
+`test:preact` and `build`.
 
 ## Repo map
 

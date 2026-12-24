@@ -9,6 +9,7 @@
     "build": "node -e \"require('fs').rmSync('build',{recursive:true,force:true})\" && tsc -noEmit -skipLibCheck && node esbuild.config.mjs --production",
     "version": "node version-bump.mjs && git add manifest.json versions.json website/index.html",
     "test": "jest",
+    "test:preact": "jest --config jest.preact.config.js",
     "test:usa": "TZ=America/New_York jest",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

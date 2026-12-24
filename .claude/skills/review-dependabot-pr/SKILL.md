@@ -42,7 +42,7 @@ git worktree add -q -d "$TMPDIR/ht-pr" main   # -d = detached, main is checked o
 cd "$TMPDIR/ht-pr"
 git fetch -q origin pull/<n>/head:pr<n>
 git merge --no-edit pr<n>
-npm ci && npm run verify && npm run verify:tz && npm run build
+npm ci && npm run verify && npm run verify:tz && npm run test:preact && npm run build
 ```
 
 Stack the PRs you intend to merge onto one worktree in sequence. A conflict or

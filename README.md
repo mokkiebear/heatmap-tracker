@@ -866,6 +866,7 @@ npm run dev
 | `npm test` | Run the Jest test suite |
 | `npm run test:coverage` | Tests with a coverage report |
 | `npm run test:utc` / `test:usa` | Run tests under specific timezones |
+| `npm run test:preact` | Run tests on Preact, which the plugin ships, instead of React |
 | `npm run lint` / `lint:fix` | ESLint |
 | `npm run type-check` | TypeScript, no emit |
 | `npm run format` / `format:check` | Prettier |

@@ -18,7 +18,7 @@ with the user before running it. Full detail lives in
 
 1. On an up-to-date `main`, working tree clean.
 2. ```bash
-   npm run verify && npm run verify:tz && npm run build
+   npm run verify && npm run verify:tz && npm run test:preact && npm run build
    ```
    All green. A failed build after the tag is pushed means a broken release.
 3. `CHANGELOG.md` has a non-empty `## [Unreleased]` section covering everything
