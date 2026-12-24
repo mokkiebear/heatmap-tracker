@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+## [2.17.0] - 2026-12-24
+
 ### Added
 - On Obsidian 1.13 and later, the plugin's settings show up in Obsidian's settings search. Older versions keep the same settings tab as before.
 
