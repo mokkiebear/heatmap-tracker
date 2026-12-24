@@ -11,7 +11,7 @@ Source: https://github.com/mokkiebear/heatmap-tracker
 ## How it works
 
 - Add a frontmatter value to a dated note, e.g. `steps: 8420`. Booleans count as 1.
-- Recommended: run the **Insert Heatmap Tracker** command (or click the ribbon icon) and
+- Recommended: run the **Insert heatmap** command (or click the ribbon icon) and
   fill in the modal — it has a live preview, tells you how many notes match, and writes
   the codeblock for you. Every rendered heatmap carries an edit button that reopens the
   same form and rewrites its codeblock.
@@ -19,10 +19,16 @@ Source: https://github.com/mokkiebear/heatmap-tracker
   `path`, `tags`, `filters` (`equals`, `contains`, `notEmpty`).
 - Or call `renderHeatmapTracker(container, trackerData)` from a `dataviewjs` block for
   full control over the dataset.
-- The `heatmap-tracker` codeblock requires the Dataview plugin; the JavaScript API does not.
+- Or, on Obsidian 1.10+, add a **Heatmap** view to an Obsidian base (`type: heatmap-tracker`).
+  Options: `valueProperty`, `dateProperty`, `layout`, `palette`. No Dataview needed.
+- The `heatmap-tracker` codeblock requires the Dataview plugin; the Bases view and the
+  JavaScript API do not.
 
 ## Capabilities
 
+- Heatmap view for Obsidian Bases: notes chosen by the base's filters, dated by name or by
+  any date property, colored by a property or a formula.
+- Heatmaps redraw by themselves when a tracked note changes.
 - Guided create/edit modal with a live preview and match count; no YAML required.
 - Yearly contribution grid, a monthly calendar layout (`layout: "monthly"`), or a single
   calendar month / week (`layout: "month"` / `"week"`) navigated with the header arrows.
@@ -39,6 +45,7 @@ Source: https://github.com/mokkiebear/heatmap-tracker
 
 ## Guides on this site
 
+- A heatmap view for Obsidian Bases, without Dataview (setup and five examples): https://mokkiebear.github.io/heatmap-tracker/guides/obsidian-bases-heatmap.html
 - How to build a habit tracker in Obsidian: https://mokkiebear.github.io/heatmap-tracker/guides/obsidian-habit-tracker.html
 - Obsidian heatmaps with Dataview (dataviewjs): https://mokkiebear.github.io/heatmap-tracker/guides/obsidian-heatmap-dataview.html
 - A GitHub-style contribution graph in Obsidian: https://mokkiebear.github.io/heatmap-tracker/guides/obsidian-contribution-graph.html

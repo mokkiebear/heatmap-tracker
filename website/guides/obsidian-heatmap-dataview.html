@@ -70,7 +70,7 @@
         "description": "Build an Obsidian heatmap from a dataviewjs block: the entries array, computed intensities, per-entry colours, click-through paths, and the timezone trap that causes off-by-one days.",
         "inLanguage": "en",
         "datePublished": "2026-09-19",
-        "dateModified": "2026-09-19",
+        "dateModified": "2026-12-24",
         "mainEntityOfPage": {
           "@type": "WebPage",
           "@id": "https://mokkiebear.github.io/heatmap-tracker/guides/obsidian-heatmap-dataview.html"
@@ -128,7 +128,7 @@
             "name": "Can I use Heatmap Tracker without Dataview?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The heatmap-tracker codeblock requires Dataview, but renderHeatmapTracker(container, trackerData) accepts any entries array, so any JavaScript that can build one will work."
+              "text": "Yes. On Obsidian 1.10 or later, the plugin adds a Heatmap view to Bases, which needs no Dataview. The heatmap-tracker codeblock does require it. renderHeatmapTracker(container, trackerData) accepts any entries array, so any JavaScript that can build one works too."
             }
           }
         ]
@@ -488,7 +488,9 @@ renderHeatmapTracker(this.container, trackerData);
             about the <code>entries</code> array. Any JavaScript that can build
             one — a Templater script, a fetch from a local file — works the same
             way. Dataview is simply the most convenient source of dated pages,
-            and the <code>heatmap-tracker</code> codeblock does depend on it.
+            and the <code>heatmap-tracker</code> codeblock does depend on it. If
+            you would rather not write a script, the
+            <a href="obsidian-bases-heatmap.html">Bases view</a> needs neither.
           </p>
         </article>
 
@@ -516,6 +518,11 @@ renderHeatmapTracker(this.container, trackerData);
 
         <nav class="related" aria-label="Related guides">
           <h2>Keep reading</h2>
+          <a href="obsidian-bases-heatmap.html"
+            >Bases heatmaps<span
+              >A heatmap view for Obsidian Bases, no Dataview needed.</span
+            ></a
+          >
           <a href="obsidian-habit-tracker.html"
             >Habit tracker<span
               >Turn daily-note frontmatter into a streak you can see.</span
@@ -566,6 +573,7 @@ renderHeatmapTracker(this.container, trackerData);
           <div>
             <h3>Guides</h3>
             <a href="obsidian-habit-tracker.html">Habit tracker</a>
+            <a href="obsidian-bases-heatmap.html">Bases heatmaps</a>
             <a href="obsidian-heatmap-dataview.html">Dataview heatmaps</a>
             <a href="obsidian-contribution-graph.html">Contribution graph</a>
             <a href="obsidian-heatmap-insights.html">Custom statistics</a>

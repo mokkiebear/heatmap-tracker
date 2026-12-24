@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Obsidian Bases Heatmap: a Calendar View Without Dataview</title>
+    <meta
+      name="description"
+      content="Add a GitHub-style heatmap view to an Obsidian base. No Dataview and no scripts: pick a value and a date property, or copy one of five ready-made examples."
+    />
+    <link
+      rel="canonical"
+      href="https://mokkiebear.github.io/heatmap-tracker/guides/obsidian-bases-heatmap.html"
+    />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="theme-color" content="#07070b" />
+    <meta name="author" content="Maksim Rubanau" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Heatmap Tracker" />
+    <meta
+      property="og:title"
+      content="Obsidian Bases Heatmap: a Calendar View Without Dataview"
+    />
+    <meta
+      property="og:description"
+      content="Add a GitHub-style heatmap view to an Obsidian base. No Dataview and no scripts: pick a value and a date property, or copy one of five ready-made examples."
+    />
+    <meta
+      property="og:url"
+      content="https://mokkiebear.github.io/heatmap-tracker/guides/obsidian-bases-heatmap.html"
+    />
+    <meta
+      property="og:image"
+      content="https://mokkiebear.github.io/heatmap-tracker/assets/img/og.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Obsidian Bases Heatmap: a Calendar View Without Dataview"
+    />
+    <meta
+      name="twitter:description"
+      content="Add a GitHub-style heatmap view to an Obsidian base. No Dataview and no scripts: pick a value and a date property, or copy one of five ready-made examples."
+    />
+    <meta
+      name="twitter:image"
+      content="https://mokkiebear.github.io/heatmap-tracker/assets/img/og.jpg"
+    />
+
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/styles.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "A heatmap view for Obsidian Bases",
+        "description": "Add a GitHub-style heatmap view to an Obsidian base. No Dataview and no scripts: pick a value and a date property, or copy one of five ready-made examples.",
+        "inLanguage": "en",
+        "datePublished": "2026-12-24",
+        "dateModified": "2026-12-24",
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://mokkiebear.github.io/heatmap-tracker/guides/obsidian-bases-heatmap.html"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Maksim Rubanau",
+          "url": "https://github.com/mokkiebear"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Heatmap Tracker",
+          "url": "https://mokkiebear.github.io/heatmap-tracker/"
+        },
+        "image": "https://mokkiebear.github.io/heatmap-tracker/assets/img/og.jpg",
+        "about": {
+          "@type": "SoftwareApplication",
+          "name": "Heatmap Tracker",
+          "url": "https://mokkiebear.github.io/heatmap-tracker/"
+        },
+        "proficiencyLevel": "Beginner"
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Do I need Dataview for the Bases heatmap?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The base finds the notes and Heatmap Tracker draws them. Dataview is only needed for the heatmap-tracker codeblock and for dataviewjs scripts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which Obsidian version do I need?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Obsidian 1.10 or later, with the Bases core plugin turned on. On older versions the plugin works as before, without the Bases view."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why is my Bases heatmap empty?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Each note needs a date, in its name or in the date property you chose, and a value if you chose a value property. Also check that the base's filters match your notes and that the year on screen is the right one."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use insights or a custom intensity scale in a base?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not yet. The view has four options: value, date, layout and palette. For insights, custom colors or an intensity scale, use the codeblock or a dataviewjs script."
+            }
+          }
+        ]
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Heatmap Tracker",
+            "item": "https://mokkiebear.github.io/heatmap-tracker/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Bases heatmaps",
+            "item": "https://mokkiebear.github.io/heatmap-tracker/guides/obsidian-bases-heatmap.html"
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="aurora" aria-hidden="true"></div>
+
+    <header class="nav" id="nav">
+      <div class="shell nav__inner">
+        <a class="brand" href="../" aria-label="Heatmap Tracker home">
+          <img src="../assets/img/logo.svg" alt="" width="28" height="28" />
+          <span>Heatmap&nbsp;Tracker</span>
+        </a>
+        <nav class="nav__links" aria-label="Primary">
+          <a href="../#how">How it works</a>
+          <a href="../#features">Features</a>
+          <a href="../#usecases">Use cases</a>
+          <a href="../#guides">Guides</a>
+          <a href="../#faq">FAQ</a>
+        </nav>
+        <div class="nav__actions">
+          <button
+            class="icon-btn"
+            id="theme-toggle"
+            type="button"
+            aria-label="Switch color theme"
+          >
+            <span class="icon-btn__sun" aria-hidden="true">☀</span>
+            <span class="icon-btn__moon" aria-hidden="true">☾</span>
+          </button>
+          <a
+            class="btn btn--primary"
+            href="https://obsidian.md/plugins?id=heatmap-tracker"
+            >Install free</a
+          >
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="doc">
+      <div class="shell shell--narrow">
+        <p class="crumbs">
+          <a href="../">Heatmap Tracker</a> › <span>Bases heatmaps</span>
+        </p>
+        <h1>A heatmap view for Obsidian Bases</h1>
+        <p class="doc__lede">
+          Turn any base into a year of colored squares. No Dataview, no scripts:
+          the base finds the notes, and you pick what to color them by.
+        </p>
+
+        <div class="toc">
+          <h2>On this page</h2>
+          <ol>
+            <li><a href="#requirements">What you need first</a></li>
+            <li><a href="#first">Your first Bases heatmap</a></li>
+            <li><a href="#options">The four options</a></li>
+            <li><a href="#examples">Examples to copy</a></li>
+            <li><a href="#codeblock">Bases view or codeblock?</a></li>
+            <li><a href="#faq">Common questions</a></li>
+          </ol>
+        </div>
+
+        <article class="prose">
+          <p>
+            <a href="https://obsidian.md/help/bases" rel="noopener">Bases</a> is
+            Obsidian's built-in way to turn notes into tables and cards. Heatmap
+            Tracker adds one more view to it: <b>Heatmap</b>. The base decides
+            which notes count, and the heatmap colors a square for each day.
+          </p>
+
+          <h2 id="requirements">What you need first</h2>
+          <ul>
+            <li>
+              Obsidian 1.10 or later, with the <b>Bases</b> core plugin turned
+              on.
+            </li>
+            <li>Heatmap Tracker, installed and enabled.</li>
+            <li>
+              Notes with a date, either in the note's name or in a property.
+            </li>
+          </ul>
+
+          <h2 id="first">Your first Bases heatmap</h2>
+          <ol>
+            <li>Run <b>Bases: Create new base</b> from the command palette.</li>
+            <li>
+              Filter it down to the notes you want, for example your daily notes
+              folder.
+            </li>
+            <li>Click the view's name, add a view and pick <b>Heatmap</b>.</li>
+            <li>
+              Open the view's settings and choose a <b>Value</b> property.
+            </li>
+          </ol>
+          <p>
+            Or paste this into any note. It draws <code>steps</code> from a
+            folder called <code>daily notes</code>:
+          </p>
+          <div class="code">
+            <div class="code__bar">
+              <span>any note</span
+              ><button
+                class="copy"
+                type="button"
+                data-copy='```base&#10;filters: file.inFolder("daily notes")&#10;views:&#10;  - type: heatmap-tracker&#10;    name: Steps&#10;    valueProperty: note.steps&#10;```'
+              >
+                Copy
+              </button>
+            </div>
+            <pre><code><span class="c">```base</span>
+<span class="k">filters</span>:<span class="s"> file.inFolder(&quot;daily notes&quot;)</span>
+<span class="k">views</span>:
+  - <span class="k">type</span>:<span class="s"> heatmap-tracker</span>
+    <span class="k">name</span>:<span class="s"> Steps</span>
+    <span class="k">valueProperty</span>:<span class="s"> note.steps</span>
+<span class="c">```</span></code></pre>
+          </div>
+
+          <h2 id="options">The four options</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Option</th>
+                <th>Key</th>
+                <th>If you leave it empty</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Value</td>
+                <td><code>valueProperty</code></td>
+                <td>Every note counts as 1, so you see notes per day.</td>
+              </tr>
+              <tr>
+                <td>Date</td>
+                <td><code>dateProperty</code></td>
+                <td>
+                  The date comes from the note's name, as
+                  <code>YYYY-MM-DD</code> or in your Daily Notes format.
+                </td>
+              </tr>
+              <tr>
+                <td>Layout</td>
+                <td><code>layout</code></td>
+                <td>
+                  The year grid. Other choices: <code>monthly</code>,
+                  <code>month</code>, <code>week</code>.
+                </td>
+              </tr>
+              <tr>
+                <td>Palette</td>
+                <td><code>palette</code></td>
+                <td>
+                  The default palette. Any palette from the plugin settings
+                  works.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            Numbers are used as they are, and text that starts with a number
+            works too: <code>28 minutes</code> counts as 28. A ticked checkbox
+            is 1 and an unticked one is 0. Notes without the value are left out,
+            and several notes on one day add up.
+          </p>
+
+          <h2 id="examples">Examples to copy</h2>
+          <p>
+            Change the folder, tag and property names to your own. Each block
+            works in a note as it is. To use one as a <code>.base</code> file,
+            leave out the first and last lines.
+          </p>
+
+          <h3>Notes created per day</h3>
+          <p>
+            With no filter and no value, this is a contribution graph of the
+            whole vault. It relies on each file's creation time, which some sync
+            tools and backups reset.
+          </p>
+          <div class="code">
+            <div class="code__bar">
+              <span>vault activity</span
+              ><button
+                class="copy"
+                type="button"
+                data-copy="```base&#10;views:&#10;  - type: heatmap-tracker&#10;    name: Notes created&#10;    dateProperty: file.ctime&#10;```"
+              >
+                Copy
+              </button>
+            </div>
+            <pre><code><span class="c">```base</span>
+<span class="k">views</span>:
+  - <span class="k">type</span>:<span class="s"> heatmap-tracker</span>
+    <span class="k">name</span>:<span class="s"> Notes created</span>
+    <span class="k">dateProperty</span>:<span class="s"> file.ctime</span>
+<span class="c">```</span></code></pre>
+          </div>
+
+          <h3>Books by the day you finished them</h3>
+          <p>
+            The notes don't have to be daily notes. Here each book has its own
+            note, tagged <code>book</code>, with a <code>finished</code> date
+            and a number of <code>pages</code>.
+          </p>
+          <div class="code">
+            <div class="code__bar">
+              <span>reading log</span
+              ><button
+                class="copy"
+                type="button"
+                data-copy='```base&#10;filters: file.hasTag("book")&#10;views:&#10;  - type: heatmap-tracker&#10;    name: Pages finished&#10;    dateProperty: note.finished&#10;    valueProperty: note.pages&#10;    layout: monthly&#10;```'
+              >
+                Copy
+              </button>
+            </div>
+            <pre><code><span class="c">```base</span>
+<span class="k">filters</span>:<span class="s"> file.hasTag(&quot;book&quot;)</span>
+<span class="k">views</span>:
+  - <span class="k">type</span>:<span class="s"> heatmap-tracker</span>
+    <span class="k">name</span>:<span class="s"> Pages finished</span>
+    <span class="k">dateProperty</span>:<span class="s"> note.finished</span>
+    <span class="k">valueProperty</span>:<span class="s"> note.pages</span>
+    <span class="k">layout</span>:<span class="s"> monthly</span>
+<span class="c">```</span></code></pre>
+          </div>
+
+          <h3>Several habits in one base</h3>
+          <p>
+            Give each habit its own view and switch between them from the view
+            menu. The last one shows a single month you can page through.
+          </p>
+          <div class="code">
+            <div class="code__bar">
+              <span>habits</span
+              ><button
+                class="copy"
+                type="button"
+                data-copy='```base&#10;filters: file.inFolder("daily notes")&#10;views:&#10;  - type: heatmap-tracker&#10;    name: Meditation&#10;    valueProperty: note.meditated&#10;  - type: heatmap-tracker&#10;    name: Reading&#10;    valueProperty: note.pages-read&#10;  - type: heatmap-tracker&#10;    name: Mood this month&#10;    valueProperty: note.mood&#10;    layout: month&#10;```'
+              >
+                Copy
+              </button>
+            </div>
+            <pre><code><span class="c">```base</span>
+<span class="k">filters</span>:<span class="s"> file.inFolder(&quot;daily notes&quot;)</span>
+<span class="k">views</span>:
+  - <span class="k">type</span>:<span class="s"> heatmap-tracker</span>
+    <span class="k">name</span>:<span class="s"> Meditation</span>
+    <span class="k">valueProperty</span>:<span class="s"> note.meditated</span>
+  - <span class="k">type</span>:<span class="s"> heatmap-tracker</span>
+    <span class="k">name</span>:<span class="s"> Reading</span>
+    <span class="k">valueProperty</span>:<span class="s"> note.pages-read</span>
+  - <span class="k">type</span>:<span class="s"> heatmap-tracker</span>
+    <span class="k">name</span>:<span class="s"> Mood this month</span>
+    <span class="k">valueProperty</span>:<span class="s"> note.mood</span>
+    <span class="k">layout</span>:<span class="s"> month</span>
+<span class="c">```</span></code></pre>
+          </div>
+
+          <h3>A value computed by a formula</h3>
+          <p>
+            A formula can be the value, so you can combine properties without a
+            script. The filter keeps only days with a workout, and
+            <code>if()</code> covers days that have just one of the two
+            properties.
+          </p>
+          <div class="code">
+            <div class="code__bar">
+              <span>running + cycling</span
+              ><button
+                class="copy"
+                type="button"
+                data-copy='```base&#10;filters:&#10;  and:&#10;    - file.inFolder("daily notes")&#10;    - running || cycling&#10;formulas:&#10;  workout: if(running, running, 0) + if(cycling, cycling, 0)&#10;views:&#10;  - type: heatmap-tracker&#10;    name: Workout minutes&#10;    valueProperty: formula.workout&#10;```'
+              >
+                Copy
+              </button>
+            </div>
+            <pre><code><span class="c">```base</span>
+<span class="k">filters</span>:
+  <span class="k">and</span>:
+    - file.inFolder(&quot;daily notes&quot;)
+    - running || cycling
+<span class="k">formulas</span>:
+  <span class="k">workout</span>:<span class="s"> if(running, running, 0) + if(cycling, cycling, 0)</span>
+<span class="k">views</span>:
+  - <span class="k">type</span>:<span class="s"> heatmap-tracker</span>
+    <span class="k">name</span>:<span class="s"> Workout minutes</span>
+    <span class="k">valueProperty</span>:<span class="s"> formula.workout</span>
+<span class="c">```</span></code></pre>
+          </div>
+
+          <h2 id="codeblock">Bases view or codeblock?</h2>
+          <table>
+            <thead>
+              <tr>
+                <th></th>
+                <th>Bases view</th>
+                <th><code>heatmap-tracker</code> codeblock</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Needs</td>
+                <td>Obsidian 1.10+</td>
+                <td>Obsidian 1.4+ and Dataview</td>
+              </tr>
+              <tr>
+                <td>Choosing notes</td>
+                <td>Any filter a base supports</td>
+                <td>Folder, tags and simple conditions</td>
+              </tr>
+              <tr>
+                <td>Date from a property</td>
+                <td>Yes</td>
+                <td>No, from the note's name</td>
+              </tr>
+              <tr>
+                <td>Title, custom colors, intensity scale, date range</td>
+                <td>No</td>
+                <td>Yes</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            Both follow your notes as you edit them, open the note behind a
+            square when you click it, and have the Statistics and Export tabs.
+            For custom insights you still need a
+            <a href="obsidian-heatmap-dataview.html">dataviewjs script</a>.
+          </p>
+
+          <h2 id="faq">Common questions</h2>
+          <h3>Do I need Dataview for the Bases heatmap?</h3>
+          <p>
+            No. The base finds the notes and Heatmap Tracker draws them.
+            Dataview is only needed for the
+            <code>heatmap-tracker</code> codeblock and for dataviewjs scripts.
+          </p>
+          <h3>Which Obsidian version do I need?</h3>
+          <p>
+            Obsidian 1.10 or later, with the Bases core plugin turned on. On
+            older versions the plugin works as before, without the Bases view.
+          </p>
+          <h3>Why is my Bases heatmap empty?</h3>
+          <p>
+            Each note needs a date, in its name or in the date property you
+            chose, and a value if you chose a value property. Also check that
+            the base's filters match your notes and that the year on screen is
+            the right one.
+          </p>
+          <h3>Can I use insights or a custom intensity scale in a base?</h3>
+          <p>
+            Not yet. The view has four options: value, date, layout and palette.
+            For insights, custom colors or an intensity scale, use the codeblock
+            or a dataviewjs script.
+          </p>
+        </article>
+
+        <section class="doc__cta">
+          <h2>Get the plugin</h2>
+          <p>
+            Heatmap Tracker is a free, open-source Obsidian community plugin.
+            Install it from <b>Settings → Community plugins → Browse</b>, or
+            open the plugin page directly.
+          </p>
+          <p>
+            <a
+              class="btn btn--primary"
+              href="https://obsidian.md/plugins?id=heatmap-tracker"
+              >Install Heatmap Tracker</a
+            >
+            <a
+              class="btn btn--ghost"
+              href="https://github.com/mokkiebear/heatmap-tracker"
+              rel="noopener"
+              >Source on GitHub</a
+            >
+          </p>
+        </section>
+
+        <nav class="related" aria-label="Related guides">
+          <h2>Keep reading</h2>
+          <a href="obsidian-habit-tracker.html"
+            >Habit tracker<span
+              >Turn daily-note frontmatter into a streak you can see.</span
+            ></a
+          >
+          <a href="obsidian-heatmap-dataview.html"
+            >Dataview heatmaps<span
+              >Build the entries array yourself with dataviewjs.</span
+            ></a
+          >
+          <a href="obsidian-contribution-graph.html"
+            >Contribution graph<span
+              >A GitHub-style year grid, drawn from your own notes.</span
+            ></a
+          >
+          <a href="../"
+            >Heatmap Tracker overview<span
+              >What the plugin does, every feature, and the full FAQ.</span
+            ></a
+          >
+          <a href="obsidian-heatmap-insights.html"
+            >Custom statistics<span
+              >Twelve insights to copy into the Statistics tab.</span
+            ></a
+          >
+        </nav>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="shell footer__inner">
+        <div class="footer__brand">
+          <a class="brand" href="../">
+            <img src="../assets/img/logo.svg" alt="" width="24" height="24" />
+            <span>Heatmap Tracker</span>
+          </a>
+          <p class="muted">
+            An Obsidian plugin by
+            <a href="https://github.com/mokkiebear" rel="noopener"
+              >Maksim Rubanau</a
+            >. Apache-2.0. Obsidian is a trademark of Dynalist Inc.; this
+            project is not affiliated with it.
+          </p>
+        </div>
+        <nav class="footer__cols" aria-label="Footer">
+          <div>
+            <h3>Product</h3>
+            <a href="../#features">Features</a>
+            <a href="../#usecases">Use cases</a>
+            <a href="../#export">Export</a>
+            <a href="../#compare">Comparison</a>
+          </div>
+          <div>
+            <h3>Guides</h3>
+            <a href="obsidian-habit-tracker.html">Habit tracker</a>
+            <a href="obsidian-bases-heatmap.html">Bases heatmaps</a>
+            <a href="obsidian-heatmap-dataview.html">Dataview heatmaps</a>
+            <a href="obsidian-contribution-graph.html">Contribution graph</a>
+            <a href="obsidian-heatmap-insights.html">Custom statistics</a>
+            <a
+              href="https://github.com/mokkiebear/heatmap-tracker#readme"
+              rel="noopener"
+              >Full README</a
+            >
+          </div>
+          <div>
+            <h3>Project</h3>
+            <a
+              href="https://github.com/mokkiebear/heatmap-tracker"
+              rel="noopener"
+              >GitHub</a
+            >
+            <a
+              href="https://github.com/mokkiebear/heatmap-tracker/issues/new/choose"
+              rel="noopener"
+              >Report an issue</a
+            >
+            <a
+              href="https://github.com/mokkiebear/heatmap-tracker/blob/main/CONTRIBUTING.md"
+              rel="noopener"
+              >Contributing</a
+            >
+            <a href="https://www.buymeacoffee.com/mrubanau" rel="noopener"
+              >Support</a
+            >
+          </div>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="../assets/js/main.js" defer></script>
+  </body>
+</html>

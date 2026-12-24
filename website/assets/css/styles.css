@@ -635,6 +635,11 @@ img {
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
 }
 
+/* Two wide cards under the numbered steps. `min()` keeps them inside a phone. */
+.steps--pair {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+}
+
 .step {
   border: 1px solid var(--border);
   border-radius: var(--radius);

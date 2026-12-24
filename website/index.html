@@ -101,6 +101,8 @@
           "GitHub-style yearly heatmap of any frontmatter property",
           "Guided setup and edit modal with a live preview",
           "No-code codeblock, plus a dataviewjs escape hatch",
+          "Heatmap view for Obsidian Bases, no Dataview needed",
+          "Heatmaps update by themselves when a note changes",
           "Statistics and user-defined insights",
           "Monthly calendar layout, single month and week views, flexible date ranges",
           "Export a report to Markdown or self-contained HTML",
@@ -125,10 +127,10 @@
           },
           {
             "@type": "Question",
-            "name": "Do I need the Dataview plugin?",
+            "name": "Do I need Dataview?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The heatmap-tracker codeblock reads notes through Dataview, so yes for the no-code path. The renderHeatmapTracker(container, trackerData) API accepts any entries array, so any JavaScript that can build that array works too."
+              "text": "Not on Obsidian 1.10 or later: add a Heatmap view to a base and no other plugin is needed. The heatmap-tracker codeblock does read notes through Dataview. The renderHeatmapTracker(container, trackerData) API accepts any entries array, so any JavaScript that can build one works too."
             }
           },
           {
@@ -144,7 +146,7 @@
             "name": "My heatmap is empty — what do I check first?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Check that Dataview is enabled, that the property name matches exactly (it is case-sensitive), that your notes are inside the searched folder (set path explicitly if they are not) and that the displayed year matches your data."
+              "text": "For a codeblock, check that Dataview is enabled, that the property name matches exactly (it is case-sensitive), that your notes are inside the searched folder (set path explicitly if they are not) and that the displayed year matches your data."
             }
           },
           {
@@ -332,7 +334,7 @@
 
       <section class="strip">
         <div class="shell strip__inner">
-          <span>Works with <b>Dataview</b></span>
+          <span>Works with <b>Bases</b> and <b>Dataview</b></span>
           <span><b>Zero</b> config for frontmatter</span>
           <span><b>9</b> languages</span>
           <span>Desktop <b>+</b> mobile</span>
@@ -380,7 +382,7 @@
             </li>
             <li class="step reveal">
               <span class="step__num">2</span>
-              <h3>Run the Insert Heatmap Tracker command</h3>
+              <h3>Run the Insert heatmap command</h3>
               <p>
                 The recommended way: fill in the form, watch the live preview,
                 and the codeblock is written for you. Every heatmap keeps an
@@ -428,7 +430,68 @@
               </div>
             </li>
           </ol>
-
+          <div class="steps steps--pair" id="bases">
+            <div class="step reveal">
+              <h3>No Dataview? Use Bases</h3>
+              <p>
+                On Obsidian 1.10 and later, Heatmap Tracker adds a
+                <b>Heatmap</b> view to
+                <a href="https://obsidian.md/help/bases" rel="noopener">Bases</a
+                >. The base's filters choose the notes; you pick the value,
+                date, layout and palette.
+              </p>
+              <div class="code">
+                <div class="code__bar">
+                  <span>any note</span
+                  ><button
+                    class="copy"
+                    type="button"
+                    data-copy='```base&#10;filters: file.inFolder("daily notes")&#10;views:&#10;  - type: heatmap-tracker&#10;    name: Steps&#10;    valueProperty: note.steps&#10;```'
+                  >
+                    Copy
+                  </button>
+                </div>
+                <pre><code><span class="c">```base</span>
+<span class="k">filters</span>:<span class="s"> file.inFolder(&quot;daily notes&quot;)</span>
+<span class="k">views</span>:
+  - <span class="k">type</span>:<span class="s"> heatmap-tracker</span>
+    <span class="k">name</span>:<span class="s"> Steps</span>
+    <span class="k">valueProperty</span>:<span class="s"> note.steps</span>
+<span class="c">```</span></code></pre>
+              </div>
+            </div>
+            <div class="step reveal">
+              <h3>Dates can come from a property</h3>
+              <p>
+                So it isn't only for daily notes. This one colors the days you
+                finished a book.
+                <a href="guides/obsidian-bases-heatmap.html"
+                  >More examples to copy →</a
+                >
+              </p>
+              <div class="code">
+                <div class="code__bar">
+                  <span>reading log</span
+                  ><button
+                    class="copy"
+                    type="button"
+                    data-copy='```base&#10;filters: file.hasTag("book")&#10;views:&#10;  - type: heatmap-tracker&#10;    name: Pages finished&#10;    dateProperty: note.finished&#10;    valueProperty: note.pages&#10;    layout: monthly&#10;```'
+                  >
+                    Copy
+                  </button>
+                </div>
+                <pre><code><span class="c">```base</span>
+<span class="k">filters</span>:<span class="s"> file.hasTag(&quot;book&quot;)</span>
+<span class="k">views</span>:
+  - <span class="k">type</span>:<span class="s"> heatmap-tracker</span>
+    <span class="k">name</span>:<span class="s"> Pages finished</span>
+    <span class="k">dateProperty</span>:<span class="s"> note.finished</span>
+    <span class="k">valueProperty</span>:<span class="s"> note.pages</span>
+    <span class="k">layout</span>:<span class="s"> monthly</span>
+<span class="c">```</span></code></pre>
+              </div>
+            </div>
+          </div>
           <div class="note reveal">
             <b>Need full control?</b> A <code>dataviewjs</code> escape hatch
             lets you build the dataset yourself — computed values, external
@@ -706,7 +769,7 @@
               >
             </article>
             <article class="card reveal">
-              <h3>2 · Add Dataview</h3>
+              <h3>2 · Add Dataview for codeblocks</h3>
               <p>
                 The <code>heatmap-tracker</code> codeblock reads your notes
                 through
@@ -715,7 +778,9 @@
                   rel="noopener"
                   >Dataview</a
                 >. Install it the same way; for <code>dataviewjs</code> examples
-                also enable <b>Enable JavaScript Queries</b>.
+                also enable <b>Enable JavaScript Queries</b>. Only using the
+                <a href="guides/obsidian-bases-heatmap.html">Bases view</a>?
+                Skip this step.
               </p>
             </article>
             <article class="card reveal">
@@ -766,6 +831,11 @@
                   <th scope="row">Codeblock without JavaScript</th>
                   <td class="y">Yes</td>
                   <td class="n">dataviewjs required</td>
+                </tr>
+                <tr>
+                  <th scope="row">Works without Dataview</th>
+                  <td class="y">Bases view, Obsidian 1.10+</td>
+                  <td class="n">Script only</td>
                 </tr>
                 <tr>
                   <th scope="row">Interactive insert command</th>
@@ -822,6 +892,17 @@
             Heatmap Tracker.
           </p>
           <div class="grid grid--guides">
+            <a
+              class="card guide-card reveal"
+              href="guides/obsidian-bases-heatmap.html"
+              ><span class="card__icon">🧱</span>
+              <h3>A heatmap view for Obsidian Bases</h3>
+              <p>
+                No Dataview and no scripts. Set up the view, then copy an
+                example: vault activity, books, several habits, or a value
+                computed by a formula.
+              </p></a
+            >
             <a
               class="card guide-card reveal"
               href="guides/obsidian-habit-tracker.html"
@@ -888,11 +969,16 @@
           <details class="faq reveal">
             <summary>Do I need Dataview?</summary>
             <p>
-              For the no-code <code>heatmap-tracker</code> codeblock, yes —
-              that's how notes are read. But
-              <code>renderHeatmapTracker(container, trackerData)</code> accepts
-              any <code>entries</code> array, so any JavaScript that can build
-              one works.
+              Not on Obsidian 1.10 or later: add a
+              <a href="guides/obsidian-bases-heatmap.html"
+                >Heatmap view to a base</a
+              >
+              and no other plugin is needed. The
+              <code>heatmap-tracker</code> codeblock does read notes through
+              Dataview. The
+              <code>renderHeatmapTracker(container, trackerData)</code> API
+              accepts any <code>entries</code> array, so any JavaScript that can
+              build one works too.
             </p>
           </details>
           <details class="faq reveal">
@@ -904,9 +990,9 @@
           <details class="faq reveal">
             <summary>My heatmap is empty — what do I check?</summary>
             <p>
-              In order: Dataview enabled; the property name spelled exactly
-              right (it's case-sensitive); your notes inside the searched folder
-              (set <code>path</code>
+              For a codeblock, in order: Dataview enabled; the property name
+              spelled exactly right (it's case-sensitive); your notes inside the
+              searched folder (set <code>path</code>
               if they're not); the displayed year matching your data. A missing
               <code>property</code> logs a warning in devtools.
             </p>
@@ -1021,6 +1107,7 @@
               >Configuration</a
             >
             <a href="guides/obsidian-habit-tracker.html">Habit tracker guide</a>
+            <a href="guides/obsidian-bases-heatmap.html">Bases guide</a>
             <a href="guides/obsidian-heatmap-dataview.html">Dataview guide</a>
             <a href="guides/obsidian-heatmap-insights.html"
               >Custom statistics</a
