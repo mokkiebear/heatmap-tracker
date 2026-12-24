@@ -61,8 +61,21 @@
   "overrides": {
     "svelte": "3.59.2",
     "@codemirror/language": "^6.12.3",
-    "glob@>=13.0.5 <14.0.6": "^14.0.6",
-    "minimatch@>=7.0.0 <11.0.8": "^11.0.8",
-    "moment": "2.31.0"
+    "moment": "2.31.0",
+    "@jest/reporters": {
+      "glob": "^14.0.6"
+    },
+    "jest-config": {
+      "glob": "^14.0.6"
+    },
+    "jest-runtime": {
+      "glob": "^14.0.6"
+    },
+    "eslint-plugin-n": {
+      "minimatch": "^11.0.8"
+    },
+    "test-exclude": {
+      "minimatch": "^11.0.8"
+    }
   }
 }
