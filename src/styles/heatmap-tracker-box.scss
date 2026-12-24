@@ -61,6 +61,17 @@
     content: unset;
   }
 
+  // A linked box leaves the click to its anchor, so the anchor has to cover the
+  // whole box, in every layout and for external links too.
+  .heatmap-tracker-content[href] {
+    text-decoration: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     transition: none;
 

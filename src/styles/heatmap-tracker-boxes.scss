@@ -26,14 +26,6 @@
     }
   }
 
-  .internal-link {
-    text-decoration: none;
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    text-align: center;
-  }
-
   .with-border {
     // `--text-normal` inverts with the theme, so the current-day ring stays
     // legible on both without a separate dark-theme rule.

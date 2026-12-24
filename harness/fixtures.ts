@@ -164,6 +164,37 @@ export const fixtures: Fixture[] = [
     },
   },
   {
+    id: "linked-days",
+    title: "Linked days in a calendar layout",
+    note: "Mar 5–8 link to a note, an external page, a note with an emoji and a note with content (issue #132). The whole square must be clickable, not just the text in it: the link used to be 0x0 outside the default layout. Hovering anywhere over one of these days must show its URL in the browser's status bar.",
+    trackerData: {
+      layout: "month",
+      heatmapTitle: "Linked days",
+      startDate: "2024-03-01",
+      endDate: "2024-03-31",
+      entries: [
+        { date: "2024-03-05", intensity: 1, filePath: "Test/2024-03-05.md" },
+        {
+          date: "2024-03-06",
+          intensity: 2,
+          customHref: "https://example.com/report",
+        },
+        {
+          date: "2024-03-07",
+          intensity: 3,
+          filePath: "Test/2024-03-07.md",
+          emoji: "✅",
+        },
+        {
+          date: "2024-03-08",
+          intensity: 4,
+          filePath: "Test/2024-03-08.md",
+          content: "8",
+        },
+      ],
+    },
+  },
+  {
     id: "single-week",
     title: "Single week",
     note: 'layout: "week" — one row of seven days (issue #73). Pinned to an explicit range; live it shows the current week.',
