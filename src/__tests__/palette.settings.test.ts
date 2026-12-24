@@ -2,6 +2,7 @@ import { PaletteSettings } from "src/settings/palette.settings";
 import type { ColorsList } from "src/types";
 
 jest.mock("obsidian", () => ({
+  ...jest.requireActual("src/__mocks__/obsidian"),
   setIcon: jest.fn(),
 }));
 
@@ -121,7 +122,7 @@ const setupPaletteSettings = (palettes: PalettesConfig = defaultPalettes) => {
 
   const settings = {
     containerEl: document.createElement("div"),
-    display: jest.fn(),
+    refresh: jest.fn(),
   };
 
   const paletteSettings = new PaletteSettings(plugin as any, settings as any);
@@ -132,7 +133,7 @@ const setupPaletteSettings = (palettes: PalettesConfig = defaultPalettes) => {
 const renderPaletteSettings = (palettes?: PalettesConfig) => {
   const context = setupPaletteSettings(palettes);
 
-  context.paletteSettings.displayPaletteSettings();
+  context.paletteSettings.renderPalettes(context.settings.containerEl);
 
   const container = context.settings.containerEl.querySelector(
     ".heatmap-tracker-settings-palettes__container",
@@ -153,16 +154,15 @@ const getPaletteContainer = (container: HTMLElement, name: string) => {
   );
 
   return paletteContainers.find((paletteContainer) =>
-    paletteContainer.querySelector("h4")?.textContent?.includes(`: ${name}`),
+    paletteContainer
+      .querySelector(".setting-item-heading")
+      ?.textContent?.includes(`: ${name}`),
   ) as HTMLElement;
 };
 
 describe("PaletteSettings", () => {
   it("should render palettes, help text, and read-only default colors", () => {
     const { container } = renderPaletteSettings();
-
-    const header = container.querySelector("h3");
-    expect(header?.textContent).toBe("settings.palettes");
 
     const helpParagraphs = Array.from(container.querySelectorAll("p")).map(
       (paragraph) => paragraph.textContent,
@@ -214,7 +214,7 @@ describe("PaletteSettings", () => {
 
     expect(plugin.settings.palettes.custom).toBeUndefined();
     expect(plugin.saveSettings).toHaveBeenCalledTimes(1);
-    expect(settings.display).toHaveBeenCalledTimes(1);
+    expect(settings.refresh).toHaveBeenCalledTimes(1);
   });
 
   it("should update and remove individual palette colors", async () => {
@@ -243,7 +243,7 @@ describe("PaletteSettings", () => {
 
     expect(plugin.settings.palettes.custom[0]).toBe(newColor);
     expect(plugin.saveSettings).toHaveBeenCalledTimes(1);
-    expect(settings.display).toHaveBeenCalledTimes(1);
+    expect(settings.refresh).toHaveBeenCalledTimes(1);
 
     const removeButton = customPalette.querySelector(
       ".heatmap-tracker-settings-palettes__delete-color",
@@ -253,7 +253,7 @@ describe("PaletteSettings", () => {
 
     expect(plugin.settings.palettes.custom).toHaveLength(0);
     expect(plugin.saveSettings).toHaveBeenCalledTimes(2);
-    expect(settings.display).toHaveBeenCalledTimes(2);
+    expect(settings.refresh).toHaveBeenCalledTimes(2);
   });
 
   it("should add new colors via the add-color section", async () => {
@@ -283,7 +283,7 @@ describe("PaletteSettings", () => {
       newColor,
     ]);
     expect(plugin.saveSettings).toHaveBeenCalledTimes(1);
-    expect(settings.display).toHaveBeenCalledTimes(1);
+    expect(settings.refresh).toHaveBeenCalledTimes(1);
   });
 
   it("should create new palettes only when a name is provided", async () => {
@@ -308,6 +308,6 @@ describe("PaletteSettings", () => {
 
     expect(plugin.settings.palettes.fresh).toEqual([]);
     expect(plugin.saveSettings).toHaveBeenCalledTimes(1);
-    expect(settings.display).toHaveBeenCalledTimes(1);
+    expect(settings.refresh).toHaveBeenCalledTimes(1);
   });
 });

@@ -3,7 +3,7 @@ import { IHeatmapView, WeekDisplayMode } from "src/types";
 
 jest.mock("src/settings/palette.settings", () => ({
   PaletteSettings: jest.fn().mockImplementation(() => ({
-    displayPaletteSettings: jest.fn(),
+    renderPalettes: jest.fn(),
   })),
 }));
 
@@ -277,6 +277,9 @@ describe("HeatmapTrackerSettingsTab", () => {
     );
     expect(options).toHaveLength(2);
 
+    // Opening the settings must not contact the donation services.
+    expect(tab.containerEl.querySelector("img")).toBeNull();
+
     const viewHeader = SettingMock.instances.find(
       (instance) => instance.name === "settings.tabsVisibility",
     );
@@ -297,7 +300,7 @@ describe("HeatmapTrackerSettingsTab", () => {
     )?.toggles[0];
     expect(documentationToggle?.value).toBe(true);
 
-    expect(tab.paletteSettings.displayPaletteSettings).toHaveBeenCalledTimes(1);
+    expect(tab.paletteSettings.renderPalettes).toHaveBeenCalledTimes(1);
   });
 
   it("updates plugin settings when dropdowns and toggles change", async () => {
@@ -340,5 +343,76 @@ describe("HeatmapTrackerSettingsTab", () => {
     expect(plugin.saveSettings).toHaveBeenCalledTimes(5);
 
     rerenderSpy.mockRestore();
+  });
+
+  describe("declarative settings (Obsidian 1.13+)", () => {
+    type Row = { name?: string; control?: { key: string }; items?: Row[] };
+
+    const flatten = (rows: Row[]): Row[] =>
+      rows.flatMap((row) => (row.items ? flatten(row.items) : [row]));
+
+    const controlKeys = (tab: HeatmapTrackerSettingsTab) =>
+      flatten(tab.getSettingDefinitions() as Row[]).flatMap((row) =>
+        row.control ? [row.control.key] : [],
+      );
+
+    it("offers every control the legacy tab has", () => {
+      const { tab } = createSettingsTab();
+      tab.display();
+      const legacy = SettingMock.instances
+        .filter(({ dropdowns, toggles }) => dropdowns.length + toggles.length)
+        .map(({ name }) => name);
+
+      const declarative = flatten(tab.getSettingDefinitions() as Row[])
+        .filter((row) => row.control)
+        .map((row) => row.name);
+
+      expect(declarative).toEqual(legacy);
+    });
+
+    it("reads a value for every control", () => {
+      const { plugin, tab } = createSettingsTab();
+      Object.assign(plugin.settings, { showWeekNums: false });
+
+      for (const key of controlKeys(tab)) {
+        expect([key, tab.getControlValue(key)]).not.toContain(undefined);
+      }
+      expect(tab.getControlValue("weekStartDay")).toBe("1");
+      expect(
+        tab.getControlValue(`viewTabsVisibility.${IHeatmapView.Documentation}`),
+      ).toBe(true);
+    });
+
+    it("stores values in the shape the plugin expects", async () => {
+      const { plugin, tab } = createSettingsTab();
+
+      await tab.setControlValue("weekStartDay", "3");
+      await tab.setControlValue("separateMonths", true);
+      await tab.setControlValue(
+        `viewTabsVisibility.${IHeatmapView.Legend}`,
+        false,
+      );
+
+      expect(plugin.settings.weekStartDay).toBe(3);
+      expect(plugin.settings.separateMonths).toBe(true);
+      expect(plugin.settings.viewTabsVisibility[IHeatmapView.Legend]).toBe(
+        false,
+      );
+      expect(plugin.saveSettings).toHaveBeenCalledTimes(3);
+    });
+
+    it("switches language and redraws through update(), not display()", async () => {
+      const { plugin, tab } = createSettingsTab();
+      const update = jest.fn();
+      Object.assign(tab, { update });
+      const display = jest.spyOn(tab, "display");
+
+      await tab.setControlValue("language", "de");
+
+      expect(i18nMock.changeLanguage).toHaveBeenCalledWith("de");
+      expect(plugin.settings.language).toBe("de");
+      expect(update).toHaveBeenCalledTimes(1);
+      expect(display).not.toHaveBeenCalled();
+    });
   });
 });

@@ -1,4 +1,4 @@
-import { setIcon } from "obsidian";
+import { Setting, setIcon } from "obsidian";
 import i18n from "src/localization/i18n";
 import HeatmapTracker from "src/main";
 import HeatmapTrackerSettingsTab from "src/settings";
@@ -19,20 +19,17 @@ export class PaletteSettings {
 
     await this.plugin.saveSettings();
 
-    this.settings.display();
+    this.settings.refresh();
   }
 
   private addPaletteHeader(paletteContainer: HTMLElement, paletteName: string) {
-    const paletteHeaderContainer = paletteContainer.createDiv({
-      cls: "heatmap-tracker-settings-palettes__palette-header",
-    });
-
-    paletteHeaderContainer.createEl("h4", {
-      text: `${i18n.t("settings.paletteName")}: ${paletteName}`,
-    });
+    const paletteHeader = new Setting(paletteContainer)
+      .setName(`${i18n.t("settings.paletteName")}: ${paletteName}`)
+      .setHeading()
+      .setClass("heatmap-tracker-settings-palettes__palette-header");
 
     if (paletteName !== "default") {
-      const deleteColorButton = paletteHeaderContainer.createEl("button", {
+      const deleteColorButton = paletteHeader.controlEl.createEl("button", {
         cls: "heatmap-tracker-settings-palettes__delete-palette",
       });
 
@@ -88,7 +85,7 @@ export class PaletteSettings {
 
         await this.plugin.saveSettings();
 
-        this.settings.display();
+        this.settings.refresh();
       }),
     );
   }
@@ -98,10 +95,10 @@ export class PaletteSettings {
       cls: "heatmap-tracker-settings-palettes__new-palette-container",
     });
 
-    paletteContainer.createEl("h4", {
-      cls: "heatmap-tracker-settings-palettes__new-palette-header",
-      text: i18n.t("settings.enterPaletteName"),
-    });
+    new Setting(paletteContainer)
+      .setName(i18n.t("settings.enterPaletteName"))
+      .setHeading()
+      .setClass("heatmap-tracker-settings-palettes__new-palette-header");
 
     const newPaletteContent = paletteContainer.createDiv({
       cls: "heatmap-tracker-settings-palettes__new-palette-content",
@@ -125,7 +122,7 @@ export class PaletteSettings {
 
           await this.plugin.saveSettings();
 
-          this.settings.display();
+          this.settings.refresh();
         }
       }),
     );
@@ -195,8 +192,8 @@ export class PaletteSettings {
         setIcon(saveButton, "check");
 
         // Update the color preview whenever user types
-        colorInput.addEventListener("input", (event) => {
-          const newColor = (event as any).target.value;
+        colorInput.addEventListener("input", () => {
+          const newColor = colorInput.value;
 
           colorPreview.style.backgroundColor = newColor;
 
@@ -210,7 +207,7 @@ export class PaletteSettings {
             this.plugin.settings.palettes[paletteName] = paletteColors;
 
             await this.plugin.saveSettings();
-            this.settings.display();
+            this.settings.refresh();
           }),
         );
 
@@ -227,7 +224,7 @@ export class PaletteSettings {
             this.plugin.settings.palettes[paletteName] = paletteColors;
 
             await this.plugin.saveSettings();
-            this.settings.display();
+            this.settings.refresh();
           }),
         );
       }
@@ -242,12 +239,12 @@ export class PaletteSettings {
     }
   }
 
-  public displayPaletteSettings() {
-    const palettesContainer = this.settings.containerEl.createDiv({
+  /** The palette editor without its section heading, which the caller owns. */
+  public renderPalettes(parent: HTMLElement) {
+    const palettesContainer = parent.createDiv({
       cls: "heatmap-tracker-settings-palettes__container",
     });
 
-    palettesContainer.createEl("h3", { text: i18n.t("settings.palettes") });
     this.displayColorHelp(palettesContainer);
 
     for (const [paletteName, paletteColors] of Object.entries(

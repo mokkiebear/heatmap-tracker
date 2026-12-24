@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+### Added
+- On Obsidian 1.13 and later, the plugin's settings show up in Obsidian's settings search. Older versions keep the same settings tab as before.
+
+### Changed
+- The donation buttons in the settings tab are plain links now. They used to load images from Buy Me a Coffee and Ko-fi every time the tab was opened.
+- The README lists the one network request the plugin makes: the KaTeX stylesheet from jsDelivr, for exported reports that contain math.
+
+### Fixed
+- Heatmaps that Obsidian or Dataview has re-rendered or closed are released from memory. Until now each one stayed there until Obsidian was restarted.
+
 ## [2.16.3] - 2026-12-24
 
 ### Changed

@@ -802,6 +802,10 @@ Yes. The plugin is not desktop-only and works on Obsidian mobile.
 <br>
 
 No. Everything is computed locally from your notes. There's no account, no sync, no telemetry.
+
+**Network use.** The plugin makes one kind of request, and it carries none of your data: when a report in the **Export** tab contains math, its HTML (preview and exported file) loads the KaTeX stylesheet and fonts from [jsDelivr](https://www.jsdelivr.com/) (`cdn.jsdelivr.net`), so formulas are laid out correctly. As with any web request, jsDelivr sees your IP address. Reports without math load nothing.
+
+Images and embeds that you put in your notes yourself still load from wherever they point.
 </details>
 
 <details>

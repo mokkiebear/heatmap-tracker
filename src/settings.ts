@@ -1,9 +1,41 @@
 import i18n from "./localization/i18n";
 import HeatmapTracker from "./main";
-import { App, PluginSettingTab, Setting } from "obsidian";
+import {
+  App,
+  PluginSettingTab,
+  Setting,
+  SettingDefinitionItem,
+} from "obsidian";
 import languages from "./localization/languages.json";
 import { IHeatmapView, WeekDisplayMode } from "./types";
 import { PaletteSettings } from "./settings/palette.settings";
+
+/** Prefix of the control keys for `settings.viewTabsVisibility[view]`. */
+const VIEW_TAB_KEY = "viewTabsVisibility.";
+
+const weekStartDayOptions = () => ({
+  0: i18n.t("weekdaysLong.Sunday"),
+  1: i18n.t("weekdaysLong.Monday"),
+  2: i18n.t("weekdaysLong.Tuesday"),
+  3: i18n.t("weekdaysLong.Wednesday"),
+  4: i18n.t("weekdaysLong.Thursday"),
+  5: i18n.t("weekdaysLong.Friday"),
+  6: i18n.t("weekdaysLong.Saturday"),
+});
+
+const weekDisplayModeOptions = () => ({
+  even: i18n.t("weekDisplayMode.even"),
+  odd: i18n.t("weekDisplayMode.odd"),
+  all: i18n.t("weekDisplayMode.all"),
+  none: i18n.t("weekDisplayMode.none"),
+});
+
+/** Empties a declarative row so it can hold a whole block of its own. */
+function blockRow(setting: Setting): HTMLElement {
+  setting.settingEl.empty();
+  setting.setClass("heatmap-tracker-settings-block");
+  return setting.settingEl;
+}
 
 export default class HeatmapTrackerSettingsTab extends PluginSettingTab {
   plugin: HeatmapTracker;
@@ -22,15 +54,7 @@ export default class HeatmapTrackerSettingsTab extends PluginSettingTab {
       .setDesc(i18n.t("settings.weekStartDayDescription"))
       .addDropdown((dropdown) =>
         dropdown
-          .addOptions({
-            0: i18n.t("weekdaysLong.Sunday"),
-            1: i18n.t("weekdaysLong.Monday"),
-            2: i18n.t("weekdaysLong.Tuesday"),
-            3: i18n.t("weekdaysLong.Wednesday"),
-            4: i18n.t("weekdaysLong.Thursday"),
-            5: i18n.t("weekdaysLong.Friday"),
-            6: i18n.t("weekdaysLong.Saturday"),
-          })
+          .addOptions(weekStartDayOptions())
           .setValue(this.plugin.settings.weekStartDay.toString())
           .onChange(async (value) => {
             this.plugin.settings.weekStartDay = Number(value);
@@ -46,12 +70,7 @@ export default class HeatmapTrackerSettingsTab extends PluginSettingTab {
       .setDesc(i18n.t("settings.weekDisplayMode.description"))
       .addDropdown((dropdown) =>
         dropdown
-          .addOptions({
-            even: i18n.t("weekDisplayMode.even"),
-            odd: i18n.t("weekDisplayMode.odd"),
-            all: i18n.t("weekDisplayMode.all"),
-            none: i18n.t("weekDisplayMode.none"),
-          })
+          .addOptions(weekDisplayModeOptions())
           .setValue(this.plugin.settings.weekDisplayMode.toString())
           .onChange(async (value) => {
             this.plugin.settings.weekDisplayMode = value as WeekDisplayMode;
@@ -69,12 +88,16 @@ export default class HeatmapTrackerSettingsTab extends PluginSettingTab {
           .addOptions(languages)
           .setValue(this.plugin.settings.language)
           .onChange(async (value) => {
-            await i18n.changeLanguage(value);
-            this.plugin.settings.language = value;
-            await this.plugin.saveSettings();
-            this.display(); // Refresh the settings page
+            await this.setLanguage(value);
           });
       });
+  }
+
+  private async setLanguage(language: string) {
+    await i18n.changeLanguage(language);
+    this.plugin.settings.language = language;
+    await this.plugin.saveSettings();
+    this.refresh(); // Every label on the page is translated.
   }
 
   private displaySeparateMonthsSettings() {
@@ -133,9 +156,7 @@ export default class HeatmapTrackerSettingsTab extends PluginSettingTab {
     }
   }
 
-  private displaySupportSection() {
-    const { containerEl } = this;
-
+  private displaySupportSection(containerEl: HTMLElement) {
     const supportSection = containerEl.createDiv({
       cls: "heatmap-tracker-settings-support-section",
     });
@@ -166,26 +187,137 @@ export default class HeatmapTrackerSettingsTab extends PluginSettingTab {
 
     // NOTE: the Ko-fi URL here differs from FUNDING_LINKS.koFi
     // (X8X11E578R vs mrubanau); both resolve, left as-is deliberately.
+    // Text links, not the services' button images: loading those would contact
+    // their servers every time the settings tab is opened.
     const donationButtons = [
       {
         href: "https://www.buymeacoffee.com/mrubanau",
-        src: "https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png",
-        alt: "Buy Me A Coffee",
-        cls: "heatmap-tracker-settings-support-section__buymeacoffee-image",
+        text: i18n.t("supporter.buyMeACoffee"),
       },
       {
         href: "https://ko-fi.com/X8X11E578R",
-        src: "https://storage.ko-fi.com/cdn/kofi6.png?v=6",
-        alt: "Buy Me a Coffee at ko-fi.com",
-        cls: "heatmap-tracker-settings-support-section__kofi-image",
+        text: i18n.t("supporter.koFi"),
       },
     ];
 
-    for (const { href, src, alt, cls } of donationButtons) {
-      const link = supportSectionOptions.createDiv().createEl("a", {
+    for (const { href, text } of donationButtons) {
+      supportSectionOptions.createDiv().createEl("a", {
+        cls: "heatmap-tracker-settings-support-section__link",
+        text,
         attr: { href, target: "_blank", rel: "noopener noreferrer" },
       });
-      link.createEl("img", { cls, attr: { src, alt } });
+    }
+  }
+
+  /**
+   * The settings tab on Obsidian 1.13 and later, which renders these itself and
+   * lists them in its settings search. `display()` below draws the same tab on
+   * older versions: a setting added to one has to be added to the other.
+   */
+  getSettingDefinitions(): SettingDefinitionItem[] {
+    return [
+      {
+        name: i18n.t("settings.language"),
+        desc: i18n.t("settings.chooseYourPreferredLanguage"),
+        control: { type: "dropdown", key: "language", options: languages },
+      },
+      {
+        name: i18n.t("settings.weekStartDay"),
+        desc: i18n.t("settings.weekStartDayDescription"),
+        control: {
+          type: "dropdown",
+          key: "weekStartDay",
+          options: weekStartDayOptions(),
+        },
+      },
+      {
+        name: i18n.t("settings.weekDisplayMode.label"),
+        desc: i18n.t("settings.weekDisplayMode.description"),
+        control: {
+          type: "dropdown",
+          key: "weekDisplayMode",
+          options: weekDisplayModeOptions(),
+        },
+      },
+      {
+        name: i18n.t("settings.separateMonths"),
+        desc: i18n.t("settings.separateMonthsDescription"),
+        control: { type: "toggle", key: "separateMonths" },
+      },
+      {
+        name: i18n.t("settings.showWeekNums"),
+        desc: i18n.t("settings.showWeekNumsDescription"),
+        control: { type: "toggle", key: "showWeekNums" },
+      },
+      {
+        name: i18n.t("support.header"),
+        searchable: false,
+        render: (setting) => this.displaySupportSection(blockRow(setting)),
+      },
+      {
+        type: "group",
+        heading: i18n.t("settings.tabsVisibility"),
+        items: Object.values(IHeatmapView).map((view) => ({
+          name: `${i18n.t("tab")}: ${i18n.t(`view.${view}`)}`,
+          desc: i18n.t("settings.tabsVisibilityDescription", {
+            viewKey: i18n.t(`view.${view}`),
+          }),
+          control: { type: "toggle", key: `${VIEW_TAB_KEY}${view}` },
+        })),
+      },
+      {
+        type: "group",
+        heading: i18n.t("settings.palettes"),
+        items: [
+          {
+            name: i18n.t("settings.palettes"),
+            desc: i18n.t("settings.addPaletteNote"),
+            aliases: Object.keys(this.plugin.settings.palettes),
+            render: (setting) =>
+              this.paletteSettings.renderPalettes(blockRow(setting)),
+          },
+        ],
+      },
+    ];
+  }
+
+  getControlValue(key: string): unknown {
+    const { settings } = this.plugin;
+
+    if (key.startsWith(VIEW_TAB_KEY)) {
+      const view = key.slice(VIEW_TAB_KEY.length) as IHeatmapView;
+      return settings.viewTabsVisibility[view] ?? true;
+    }
+    // Dropdowns only deal in strings; the stored day is a number.
+    if (key === "weekStartDay") return String(settings.weekStartDay);
+
+    return settings[key as keyof typeof settings];
+  }
+
+  async setControlValue(key: string, value: unknown): Promise<void> {
+    const { settings } = this.plugin;
+
+    if (key === "language") return this.setLanguage(String(value));
+
+    if (key.startsWith(VIEW_TAB_KEY)) {
+      const view = key.slice(VIEW_TAB_KEY.length) as IHeatmapView;
+      settings.viewTabsVisibility[view] = Boolean(value);
+    } else if (key === "weekStartDay") {
+      settings.weekStartDay = Number(value);
+    } else {
+      Object.assign(settings, { [key]: value });
+    }
+
+    await this.plugin.saveSettings();
+  }
+
+  /** Re-renders the tab after a change that alters its rows or labels. */
+  refresh() {
+    // `update()` exists from 1.13 on, where `display()` no longer redraws.
+    if (typeof this.update === "function") {
+      this.update();
+    } else {
+      this.display();
     }
   }
 
@@ -200,9 +332,11 @@ export default class HeatmapTrackerSettingsTab extends PluginSettingTab {
     this.displaySeparateMonthsSettings();
     this.displayShowWeekNumsSettings();
 
-    this.displaySupportSection();
+    this.displaySupportSection(containerEl);
 
     this.displayViewTabsSettings();
-    this.paletteSettings.displayPaletteSettings();
+
+    new Setting(containerEl).setName(i18n.t("settings.palettes")).setHeading();
+    this.paletteSettings.renderPalettes(containerEl);
   }
 }

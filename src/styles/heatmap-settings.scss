@@ -158,13 +158,22 @@ $narrow-screen: "screen and (max-width: 750px)";
     }
   }
 
-  &__buymeacoffee-image {
-    width: 150px;
-    height: 42px;
-  }
+  &__link {
+    padding: var(--size-4-2) var(--size-4-4);
+    border-radius: var(--button-radius);
+    background-color: var(--interactive-accent);
+    color: var(--text-on-accent);
+    font-weight: var(--font-medium);
+    text-decoration: none;
 
-  &__kofi-image {
-    height: 36px;
-    border: 0;
+    &:hover {
+      background-color: var(--interactive-accent-hover);
+      color: var(--text-on-accent);
+    }
   }
+}
+
+/// A declarative settings row that holds a whole block instead of a control.
+.setting-item.heatmap-tracker-settings-block {
+  display: block;
 }
