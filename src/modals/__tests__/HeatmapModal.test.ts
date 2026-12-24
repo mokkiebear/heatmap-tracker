@@ -60,6 +60,9 @@ beforeAll(() => {
   proto.empty = function () {
     this.innerHTML = "";
   };
+  proto.setText = function (text: string) {
+    this.textContent = text;
+  };
   proto.addClass = function (cls: string) {
     this.classList.add(cls);
   };
@@ -286,13 +289,11 @@ jest.mock("obsidian", () => {
     app: unknown;
     contentEl: HTMLElement = document.createElement("div");
     modalEl: HTMLElement = document.createElement("div");
+    titleEl: HTMLElement = document.createElement("div");
     closeCalled = false;
 
     constructor(app: unknown) {
       this.app = app;
-    }
-    setTitle() {
-      return this;
     }
     open() {
       (this as any).onOpen?.();

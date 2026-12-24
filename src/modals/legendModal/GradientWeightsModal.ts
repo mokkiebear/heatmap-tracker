@@ -26,7 +26,7 @@ export class GradientWeightsModal extends Modal {
     const { contentEl } = this;
     contentEl.empty();
     this.modalEl.addClass("heatmap-legend-modal");
-    this.setTitle(i18n.t("report.legendEditor.weightsTitle"));
+    this.titleEl.setText(i18n.t("report.legendEditor.weightsTitle"));
 
     contentEl.createEl("p", {
       cls: "heatmap-legend-modal__hint heatmap-legend-modal__hint--italic",

@@ -461,3 +461,13 @@
     }
   }
 }
+
+/// Where the export renders note bodies: attached to the document, because some
+/// post-processors need that, but never visible.
+.heatmap-tracker-offscreen-render {
+  position: fixed;
+  left: -99999px;
+  top: 0;
+  width: 720px;
+  visibility: hidden;
+}

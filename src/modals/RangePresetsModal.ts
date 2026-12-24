@@ -54,7 +54,7 @@ export class RangePresetsModal extends Modal {
     const { contentEl } = this;
     contentEl.empty();
     this.modalEl.addClass("heatmap-range-presets-modal");
-    this.setTitle(i18n.t("report.presetsDialog.title"));
+    this.titleEl.setText(i18n.t("report.presetsDialog.title"));
 
     // Everything above the footer scrolls; the footer itself never does.
     const body = contentEl.createDiv({

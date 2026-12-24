@@ -66,7 +66,8 @@ export class HeatmapModal extends Modal {
       ? formStateFromConfig(this.initialConfig)
       : createInitialFormState();
 
-    this.setTitle(
+    // Not `setTitle()`: it needs Obsidian 1.5.1, minAppVersion is 1.4.0.
+    this.titleEl.setText(
       this.isEditing ? "Edit Heatmap Tracker" : "Create new Heatmap Tracker",
     );
 

@@ -250,11 +250,6 @@ export class Modal {
     this.containerEl.appendChild(this.modalEl);
   }
 
-  setTitle(title: string) {
-    this.titleEl.textContent = title;
-    return this;
-  }
-
   open() {
     document.body.appendChild(this.containerEl);
     (this as unknown as { onOpen?: () => void }).onOpen?.();
@@ -336,9 +331,6 @@ const elementHelpers: Record<string, unknown> = {
   },
   setText(this: HTMLElement, text: string) {
     this.textContent = text;
-  },
-  setCssStyles(this: HTMLElement, styles: Partial<CSSStyleDeclaration>) {
-    Object.assign(this.style, styles);
   },
   appendText(this: HTMLElement, text: string) {
     this.appendChild(document.createTextNode(text));

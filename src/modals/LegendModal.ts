@@ -66,7 +66,7 @@ export class LegendModal extends Modal {
     const { contentEl } = this;
     contentEl.empty();
     this.modalEl.addClass("heatmap-legend-modal");
-    this.setTitle(i18n.t("report.legendEditor.title"));
+    this.titleEl.setText(i18n.t("report.legendEditor.title"));
 
     contentEl.createEl("p", {
       cls: "heatmap-legend-modal__hint",

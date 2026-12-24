@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+### Fixed
+- The create/edit window and the export dialogs no longer call a method added in Obsidian 1.5.1. The plugin supports Obsidian 1.4.0 and up, where that method is missing.
+
 ## [2.16.1] - 2026-12-24
 
 ### Fixed

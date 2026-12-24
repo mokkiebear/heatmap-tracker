@@ -115,13 +115,8 @@ export async function renderBodyToHtml(
 ): Promise<string> {
   // Some post-processors only run on connected elements, so render into a
   // hidden node in the document rather than a detached one.
-  const host = document.body.createDiv({ cls: "markdown-rendered" });
-  host.setCssStyles({
-    position: "fixed",
-    left: "-99999px",
-    top: "0",
-    width: "720px",
-    visibility: "hidden",
+  const host = document.body.createDiv({
+    cls: "markdown-rendered heatmap-tracker-offscreen-render",
   });
 
   const component = new Component();
