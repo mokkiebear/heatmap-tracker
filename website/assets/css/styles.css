@@ -396,7 +396,6 @@ img {
 
 .demo {
   position: relative;
-  margin-top: 44px;
   text-align: left;
   border: 1px solid var(--border);
   border-radius: 24px;
@@ -441,7 +440,8 @@ img {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 22px;
+  justify-content: center;
+  margin: 44px 0 16px;
 }
 
 .chip {
@@ -470,7 +470,6 @@ img {
 .demo__head {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
   gap: 16px;
   margin-bottom: 18px;
 }
@@ -499,6 +498,12 @@ img {
 
 .demo__year b {
   color: var(--text);
+}
+
+.demo__note {
+  margin: 14px 0 0;
+  color: var(--text-dim);
+  font-size: 0.85rem;
 }
 
 /* Heatmap grid ----------------------------------------------------------- */
@@ -550,52 +555,6 @@ img {
     transform: scale(1);
     opacity: 1;
   }
-}
-
-.demo__foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  flex-wrap: wrap;
-  margin-top: 18px;
-}
-
-.demo__stats {
-  display: flex;
-  gap: 22px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  flex-wrap: wrap;
-}
-
-.demo__stats li {
-  font-size: 0.86rem;
-  color: var(--text-dim);
-}
-
-.demo__stats b {
-  display: block;
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 1.28rem;
-  color: var(--text);
-  line-height: 1.2;
-}
-
-.legend {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 0.78rem;
-  color: var(--text-dim);
-}
-
-.legend i {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  background: var(--lvl0);
 }
 
 .tooltip {
@@ -1136,10 +1095,6 @@ img {
   .heatmap .cell {
     width: 11px;
     height: 11px;
-  }
-
-  .demo__foot {
-    justify-content: flex-start;
   }
 }
 

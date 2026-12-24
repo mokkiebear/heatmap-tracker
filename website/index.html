@@ -83,7 +83,7 @@
         "applicationCategory": "ProductivityApplication",
         "applicationSubCategory": "Obsidian plugin",
         "operatingSystem": "Windows, macOS, Linux, iOS, Android",
-        "softwareVersion": "2.12.0",
+        "softwareVersion": "2.16.2",
         "description": "An Obsidian plugin that turns dated notes into an interactive, GitHub-style heatmap for tracking habits, goals, workouts, mood, sleep, finances and work logs. Data stays local in the vault.",
         "url": "https://mokkiebear.github.io/heatmap-tracker/",
         "downloadUrl": "https://obsidian.md/plugins?id=heatmap-tracker",
@@ -214,7 +214,7 @@
       <section class="hero" id="top">
         <div class="shell hero__inner">
           <p class="eyebrow reveal">
-            <span class="dot"></span> Obsidian community plugin · v2.12.0 ·
+            <span class="dot"></span> Obsidian community plugin · v2.16.2 ·
             Apache-2.0
           </p>
           <h1 class="reveal">
@@ -244,6 +244,52 @@
             vault stays local
           </p>
 
+          <div
+            class="demo__tabs reveal"
+            role="tablist"
+            aria-label="Example trackers"
+          >
+            <button
+              class="chip is-active"
+              role="tab"
+              aria-selected="true"
+              data-demo="fitness"
+            >
+              🏃 Fitness
+            </button>
+            <button
+              class="chip"
+              role="tab"
+              aria-selected="false"
+              data-demo="mood"
+            >
+              🙂 Mood
+            </button>
+            <button
+              class="chip"
+              role="tab"
+              aria-selected="false"
+              data-demo="sleep"
+            >
+              😴 Sleep
+            </button>
+            <button
+              class="chip"
+              role="tab"
+              aria-selected="false"
+              data-demo="finance"
+            >
+              💰 Finance
+            </button>
+            <button
+              class="chip"
+              role="tab"
+              aria-selected="false"
+              data-demo="writing"
+            >
+              ✍️ Writing
+            </button>
+          </div>
           <div class="demo reveal" id="demo">
             <div class="demo__chrome">
               <span class="demo__dots" aria-hidden="true"
@@ -252,61 +298,15 @@
               <span class="demo__file">daily-notes/2026.md</span>
             </div>
             <div class="demo__body">
-              <div
-                class="demo__tabs"
-                role="tablist"
-                aria-label="Example trackers"
-              >
-                <button
-                  class="chip is-active"
-                  role="tab"
-                  aria-selected="true"
-                  data-demo="fitness"
-                >
-                  🏃 Fitness
-                </button>
-                <button
-                  class="chip"
-                  role="tab"
-                  aria-selected="false"
-                  data-demo="mood"
-                >
-                  🙂 Mood
-                </button>
-                <button
-                  class="chip"
-                  role="tab"
-                  aria-selected="false"
-                  data-demo="sleep"
-                >
-                  😴 Sleep
-                </button>
-                <button
-                  class="chip"
-                  role="tab"
-                  aria-selected="false"
-                  data-demo="finance"
-                >
-                  💰 Finance
-                </button>
-                <button
-                  class="chip"
-                  role="tab"
-                  aria-selected="false"
-                  data-demo="writing"
-                >
-                  ✍️ Writing
-                </button>
-              </div>
               <div class="demo__head">
+                <div class="demo__year" aria-hidden="true">
+                  <span>‹</span><b>2026</b><span>›</span>
+                </div>
                 <div>
                   <h2 class="demo__title" id="demo-title">Exercise minutes</h2>
                   <p class="demo__subtitle" id="demo-subtitle">
                     Read from <code>exercise:</code> in your daily notes
                   </p>
-                </div>
-                <div class="demo__year" aria-hidden="true">
-                  <span>‹</span><b>2026</b><span>›</span>
                 </div>
               </div>
               <div
@@ -315,16 +315,6 @@
                 role="img"
                 aria-label="Example heatmap of a year of tracked activity"
               ></div>
-              <div class="demo__foot">
-                <ul class="demo__stats" id="demo-stats"></ul>
-                <div class="legend" aria-hidden="true">
-                  <span>Less</span>
-                  <i data-level="0"></i><i data-level="1"></i
-                  ><i data-level="2"></i><i data-level="3"></i
-                  ><i data-level="4"></i>
-                  <span>More</span>
-                </div>
-              </div>
             </div>
             <div
               class="tooltip"
@@ -333,6 +323,10 @@
               aria-live="polite"
             ></div>
           </div>
+          <p class="demo__note">
+            Illustration with sample data. In Obsidian each heatmap is its own
+            codeblock, and totals and streaks live in its Statistics tab.
+          </p>
         </div>
       </section>
 

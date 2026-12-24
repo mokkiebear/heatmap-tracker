@@ -99,7 +99,6 @@
 
   var grid = document.getElementById("heatmap");
   var tooltip = document.getElementById("tooltip");
-  var statsList = document.getElementById("demo-stats");
   var titleEl = document.getElementById("demo-title");
   var subtitleEl = document.getElementById("demo-subtitle");
   if (!grid) return;
@@ -116,7 +115,6 @@
       weekendBoost: 1.35,
       skipChance: 0.24,
       colors: ["#0e4429", "#006d32", "#26a641", "#39d353"],
-      stats: ["total", "days", "streak", "best"],
     },
     mood: {
       title: "Daily mood",
@@ -127,7 +125,6 @@
       weekendBoost: 1.15,
       skipChance: 0.1,
       colors: ["#4c1d95", "#6d28d9", "#8b5cf6", "#c4b5fd"],
-      stats: ["avg", "days", "streak", "best"],
     },
     sleep: {
       title: "Hours slept",
@@ -138,7 +135,6 @@
       weekendBoost: 1.12,
       skipChance: 0.08,
       colors: ["#0c4a6e", "#0369a1", "#0ea5e9", "#7dd3fc"],
-      stats: ["avg", "days", "streak", "best"],
     },
     finance: {
       title: "Daily spending",
@@ -150,7 +146,6 @@
       weekendBoost: 1.6,
       skipChance: 0.18,
       colors: ["#78350f", "#b45309", "#f59e0b", "#fcd34d"],
-      stats: ["total", "days", "streak", "best"],
     },
     writing: {
       title: "Words written",
@@ -161,7 +156,6 @@
       weekendBoost: 0.75,
       skipChance: 0.3,
       colors: ["#831843", "#be185d", "#ec4899", "#f9a8d4"],
-      stats: ["total", "days", "streak", "best"],
     },
   };
 
@@ -244,49 +238,6 @@
     );
   }
 
-  function computeStats(days, config) {
-    var total = 0;
-    var active = 0;
-    var best = 0;
-    var streak = 0;
-    var bestStreak = 0;
-
-    days.forEach(function (day) {
-      if (day.future) return;
-      total += day.value;
-      if (day.value > 0) {
-        active += 1;
-        streak += 1;
-        if (streak > bestStreak) bestStreak = streak;
-        if (day.value > best) best = day.value;
-      } else {
-        streak = 0;
-      }
-    });
-
-    var avg = active ? total / active : 0;
-
-    return {
-      total: {
-        label: "Total logged",
-        value:
-          config.unit === "$"
-            ? "$" + total.toLocaleString("en-US")
-            : total.toLocaleString("en-US"),
-      },
-      avg: {
-        label: "Average",
-        value:
-          config.unit === "/5"
-            ? avg.toFixed(1) + "/5"
-            : avg.toFixed(1) + " " + config.unit,
-      },
-      days: { label: "Days tracked", value: String(active) },
-      streak: { label: "Longest streak", value: bestStreak + " days" },
-      best: { label: "Best day", value: formatValue(best, config) },
-    };
-  }
-
   function positionTooltip(cell, text) {
     if (!tooltip) return;
     var host = grid.closest(".demo");
@@ -345,26 +296,6 @@
 
       grid.appendChild(cell);
     });
-
-    /* legend swatches follow the active palette */
-    document.querySelectorAll(".legend i").forEach(function (swatch) {
-      var level = Number(swatch.dataset.level);
-      swatch.style.background = level === 0 ? "" : config.colors[level - 1];
-    });
-
-    if (statsList) {
-      var stats = computeStats(days, config);
-      statsList.innerHTML = "";
-      config.stats.forEach(function (name) {
-        var stat = stats[name];
-        var item = document.createElement("li");
-        var strong = document.createElement("b");
-        strong.textContent = stat.value;
-        item.appendChild(strong);
-        item.appendChild(document.createTextNode(stat.label));
-        statsList.appendChild(item);
-      });
-    }
 
     grid.setAttribute(
       "aria-label",
