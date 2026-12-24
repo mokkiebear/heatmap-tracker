@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+## [2.18.0] - 2026-12-24
+
 ### Added
 - Heatmap view for Obsidian [Bases](https://help.obsidian.md/bases) (Obsidian 1.10 and later). It works without Dataview: the base's filters choose the notes, and the view's options choose the value, the date, the layout and the palette.
 - Heatmaps in `heatmap-tracker` codeblocks update by themselves when a tracked note changes. The year and tab you are looking at stay as they are.
