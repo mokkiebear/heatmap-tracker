@@ -54,7 +54,7 @@
     "typescript": "5.8.3"
   },
   "dependencies": {
-    "katex": "^0.19.1",
+    "katex": "^0.19.4",
     "preact": "^11.3.0",
     "zod": "^4.6.7"
   },
