@@ -51,7 +51,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "ts-jest": "^29.4.15",
-    "typescript": "5.8.3"
+    "typescript": "7.1.2"
   },
   "dependencies": {
     "katex": "^0.19.1",
